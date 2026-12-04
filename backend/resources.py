@@ -45,7 +45,7 @@ RESOURCES = {
     "invoices": {
         "table": "invoice",
         "pk": "invoice_id",
-        "columns": ["client_id", "issue_date", "due_date", "total_amount", "status"],
+        "columns": ["client_id", "issue_date", "due_date", "total_amount"],  # status is set by triggers
     },
     "payments": {
         "table": "payment",

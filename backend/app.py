@@ -36,6 +36,20 @@ USER_ERROR_CODES = {
 }
 
 
+# What to tell the user when a CHECK constraint from 01_schema.sql is violated.
+CHECK_MESSAGES = {
+    "chk_campaign_budget": "Budget cannot be negative",
+    "chk_campaign_dates": "End date cannot be before the start date",
+    "chk_spend_amount": "Amount cannot be negative",
+    "chk_spend_counts": "Clicks cannot be negative or more than impressions",
+    "chk_lead_contact": "Enter at least an email or a phone number for the lead",
+    "chk_sale_amount": "Sale amount must be more than 0",
+    "chk_invoice_amount": "Invoice total must be more than 0",
+    "chk_invoice_dates": "Due date cannot be before the issue date",
+    "chk_payment_amount": "Payment amount must be more than 0",
+}
+
+
 class JSONProvider(DefaultJSONProvider):
     """Send dates as YYYY-MM-DD and DECIMAL as numbers (what the frontend expects)."""
 
@@ -76,10 +90,19 @@ def create_app():
             message = "This record is used by other records, so it cannot be deleted"
         elif code == 1452:
             message = "The selected related record does not exist"
+        elif code == 1062:
+            if "sale.lead_id" in message:
+                message = "This lead already has a sale"
+            elif "uq_spend_campaign_day" in message:
+                message = "This campaign already has a spend record for that date"
+            else:
+                message = "A record with this value already exists: " + message.split("'")[1]
+        elif code == 3819:
+            message = next((m for name, m in CHECK_MESSAGES.items() if name in message), message)
         if code in USER_ERROR_CODES:
             return jsonify(error=message), 400
         app.logger.exception("Database error")
-        return jsonify(error="Database error: " + message), 500
+        return jsonify(error=f"The database is not available right now (error {code})"), 500
 
     @app.get("/")
     @app.get("/<path:path>")

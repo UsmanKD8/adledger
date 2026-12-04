@@ -8,7 +8,7 @@ UI.crudPage({
     { key: 'campaign_id', label: 'Campaign', ref: 'campaigns', required: true },
     { key: 'spend_date', label: 'Date', type: 'date', required: true },
     { key: 'amount', label: 'Amount', type: 'number', money: true, required: true },
-    { key: 'impressions', label: 'Impressions', type: 'number' },
-    { key: 'clicks', label: 'Clicks', type: 'number' },
+    { key: 'impressions', label: 'Impressions', type: 'number', default: 0 },
+    { key: 'clicks', label: 'Clicks', type: 'number', default: 0 },
   ],
 });

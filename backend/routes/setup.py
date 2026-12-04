@@ -1,7 +1,7 @@
 """
 One-time database setup for the hosted MySQL.
 
-POST /api/setup runs database/01..04 (read from the public GitHub repo) using
+POST /api/setup runs the SCRIPTS below (read from the public GitHub repo) using
 the backend's own DB credentials. It refuses to run once adledger_db exists,
 so it cannot wipe live data. Remove this route after the first setup.
 """
@@ -15,7 +15,7 @@ from db import ssl_options
 bp = Blueprint("setup", __name__, url_prefix="/api")
 
 RAW_BASE = "https://raw.githubusercontent.com/UsmanKD8/adledger/main/database/"
-SCRIPTS = ["01_schema.sql", "02_triggers.sql", "03_views.sql", "04_seed.sql"]
+SCRIPTS = ["01_schema.sql", "02_triggers.sql", "03_views.sql", "04_seed.sql", "07_indexes.sql"]
 
 
 def split_statements(sql):

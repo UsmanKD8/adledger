@@ -7,9 +7,12 @@ USE adledger_db;
 
 DROP PROCEDURE IF EXISTS sp_refresh_invoice_status;
 DROP TRIGGER IF EXISTS trg_payment_before_insert;
+DROP TRIGGER IF EXISTS trg_payment_before_update;
 DROP TRIGGER IF EXISTS trg_payment_after_insert;
 DROP TRIGGER IF EXISTS trg_payment_after_update;
 DROP TRIGGER IF EXISTS trg_payment_after_delete;
+DROP TRIGGER IF EXISTS trg_invoice_before_insert;
+DROP TRIGGER IF EXISTS trg_invoice_before_update;
 DROP TRIGGER IF EXISTS trg_lead_status_log;
 DROP TRIGGER IF EXISTS trg_sale_converts_lead;
 DROP TRIGGER IF EXISTS trg_sale_lead_check;
@@ -25,24 +28,8 @@ DELIMITER $$
 -- ---------------------------------------------------------------------
 CREATE PROCEDURE sp_refresh_invoice_status(IN p_invoice_id INT)
 BEGIN
-    DECLARE v_paid  DECIMAL(12, 2);
-    DECLARE v_total DECIMAL(12, 2);
-    DECLARE v_due   DATE;
-
-    SELECT COALESCE(SUM(amount), 0) INTO v_paid
-      FROM payment WHERE invoice_id = p_invoice_id;
-
-    SELECT total_amount, due_date INTO v_total, v_due
-      FROM invoice WHERE invoice_id = p_invoice_id;
-
-    UPDATE invoice
-       SET status = CASE
-                        WHEN v_paid >= v_total     THEN 'Paid'
-                        WHEN v_paid > 0            THEN 'Partial'
-                        WHEN v_due < CURDATE()     THEN 'Overdue'
-                        ELSE 'Unpaid'
-                    END
-     WHERE invoice_id = p_invoice_id;
+    -- trg_invoice_before_update works out the new status.
+    UPDATE invoice SET status = status WHERE invoice_id = p_invoice_id;
 END$$
 
 -- Reject a payment that would take the invoice above its total.
@@ -54,6 +41,24 @@ BEGIN
     DECLARE v_total DECIMAL(12, 2);
 
     SELECT COALESCE(SUM(amount), 0) INTO v_paid FROM payment WHERE invoice_id = NEW.invoice_id;
+    SELECT total_amount INTO v_total FROM invoice WHERE invoice_id = NEW.invoice_id;
+
+    IF v_paid + NEW.amount > v_total THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Payment exceeds the remaining invoice balance';
+    END IF;
+END$$
+
+-- Same check when an existing payment is edited or moved to another invoice.
+CREATE TRIGGER trg_payment_before_update
+BEFORE UPDATE ON payment
+FOR EACH ROW
+BEGIN
+    DECLARE v_paid  DECIMAL(12, 2);
+    DECLARE v_total DECIMAL(12, 2);
+
+    SELECT COALESCE(SUM(amount), 0) INTO v_paid
+      FROM payment WHERE invoice_id = NEW.invoice_id AND payment_id <> OLD.payment_id;
     SELECT total_amount INTO v_total FROM invoice WHERE invoice_id = NEW.invoice_id;
 
     IF v_paid + NEW.amount > v_total THEN
@@ -85,6 +90,37 @@ AFTER DELETE ON payment
 FOR EACH ROW
 BEGIN
     CALL sp_refresh_invoice_status(OLD.invoice_id);
+END$$
+
+-- The status of an invoice is always derived, never typed in: a new invoice
+-- has no payments yet, so it is Unpaid or (if already past due) Overdue.
+CREATE TRIGGER trg_invoice_before_insert
+BEFORE INSERT ON invoice
+FOR EACH ROW
+BEGIN
+    SET NEW.status = IF(NEW.due_date < CURDATE(), 'Overdue', 'Unpaid');
+END$$
+
+-- Editing the total or due date recalculates the status. The total cannot
+-- be reduced below what the client has already paid.
+CREATE TRIGGER trg_invoice_before_update
+BEFORE UPDATE ON invoice
+FOR EACH ROW
+BEGIN
+    DECLARE v_paid DECIMAL(12, 2);
+    SELECT COALESCE(SUM(amount), 0) INTO v_paid FROM payment WHERE invoice_id = NEW.invoice_id;
+
+    IF v_paid > NEW.total_amount THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Invoice total cannot be less than the amount already paid';
+    END IF;
+
+    SET NEW.status = CASE
+                         WHEN v_paid >= NEW.total_amount THEN 'Paid'
+                         WHEN v_paid > 0                 THEN 'Partial'
+                         WHEN NEW.due_date < CURDATE()   THEN 'Overdue'
+                         ELSE 'Unpaid'
+                     END;
 END$$
 
 -- Every change of a lead's status is written to lead_status_log.

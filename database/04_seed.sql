@@ -63,8 +63,7 @@ INSERT INTO sale (lead_id, sale_date, sale_amount, product_service) VALUES
 (7, '2026-08-07', 120000, 'Laptop'),
 (8, '2026-08-09',  85000, 'Smartphone');
 
--- Invoices start as Unpaid; the payment triggers set Paid / Partial and
--- the refresh below marks unpaid invoices past their due date Overdue.
+-- No status here: the invoice and payment triggers set it.
 INSERT INTO invoice (invoice_id, client_id, issue_date, due_date, total_amount) VALUES
 (1, 1, '2026-07-01', '2026-07-15', 50000),
 (2, 2, '2026-08-01', '2026-08-15', 70000),
@@ -74,9 +73,6 @@ INSERT INTO invoice (invoice_id, client_id, issue_date, due_date, total_amount) 
 INSERT INTO payment (invoice_id, payment_date, amount, payment_method) VALUES
 (1, '2026-07-10', 50000, 'Bank Transfer'),
 (2, '2026-08-12', 30000, 'Cheque');
-
-CALL sp_refresh_invoice_status(3);
-CALL sp_refresh_invoice_status(4);
 
 INSERT INTO deliverable (campaign_id, user_id, title, due_date, status) VALUES
 (1, 2, 'Ad creatives (5 posts)',     '2026-05-28', 'Done'),

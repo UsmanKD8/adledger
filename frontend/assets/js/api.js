@@ -9,16 +9,22 @@ const ID_KEYS = {
 
 const API = {
   async request(path, method = 'GET', body) {
-    const res = await fetch(CONFIG.API_BASE + path, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let res;
+    try {
+      res = await fetch(CONFIG.API_BASE + path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new Error('Cannot reach the server. Check that the backend is running.');
+    }
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && !path.startsWith('/auth/')) {
       Session.clear();
       window.location.href = window.location.pathname.includes('/pages/') ? '../index.html' : 'index.html';
+      return new Promise(() => {}); // page is leaving; nothing more to show
     }
     if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
     return data;
@@ -44,7 +50,7 @@ const API = {
     return this.request(`/${resource}/${id}`, 'DELETE');
   },
 
-  // name: 'campaign-performance' | 'dashboard'
+  // name: 'dashboard' | 'campaign-performance' | 'client-summary' | 'outstanding-invoices'
   report(name) {
     if (CONFIG.USE_MOCK) return Promise.resolve(Mock.report(name));
     return this.request(`/reports/${name}`);
@@ -71,6 +77,7 @@ const Mock = {
     const key = ID_KEYS[resource];
     const id = Math.max(0, ...MOCK[resource].map(r => r[key])) + 1;
     const row = { ...record, [key]: id };
+    if (resource === 'invoices') row.status = 'Unpaid';
     MOCK[resource].push(row);
     if (resource === 'payments') this.syncInvoiceStatus(row.invoice_id);
     return row;
@@ -146,6 +153,24 @@ const Mock = {
         })),
       };
     }
-    return {};
+    const company = id => MOCK.clients.find(c => c.client_id == id)?.company_name || '-';
+    const open = MOCK.invoices.map(i => {
+      const amount_paid = MOCK.payments.filter(p => p.invoice_id == i.invoice_id).reduce((s, p) => s + Number(p.amount), 0);
+      const days = Math.floor((Date.now() - new Date(i.due_date)) / 86400000);
+      return { ...i, company_name: company(i.client_id), amount_paid, balance: i.total_amount - amount_paid, days_past_due: Math.max(days, 0) };
+    }).filter(i => i.balance > 0);
+    if (name === 'outstanding-invoices') return open;
+    if (name === 'client-summary') {
+      return MOCK.clients.map(c => {
+        const mine = perf.filter(p => p.company_name === c.company_name);
+        const sum = k => mine.reduce((s, r) => s + Number(r[k]), 0);
+        return {
+          client_id: c.client_id, company_name: c.company_name, status: c.status, total_campaigns: mine.length,
+          total_spend: sum('total_spend'), total_leads: sum('total_leads'), total_revenue: sum('total_revenue'),
+          outstanding: open.filter(i => i.client_id == c.client_id).reduce((s, i) => s + i.balance, 0),
+        };
+      });
+    }
+    return [];
   },
 };

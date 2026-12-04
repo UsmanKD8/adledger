@@ -4,7 +4,7 @@ CSC204 Database Systems project. MySQL + Python Flask + HTML/CSS/JS.
 
 ```
 DB PROJECT FOLDER/
-├── database/     MySQL scripts (run in order 01 → 04)
+├── database/     MySQL scripts, ER diagram, normalization
 ├── backend/      Flask REST API (also serves the frontend)
 ├── frontend/     HTML / CSS / JavaScript UI
 └── AdLedger_Work_Distribution.docx
@@ -24,14 +24,21 @@ the backend uses its own user `adledger_app` (password in `backend/.env`, not co
 
 ## 1. Database (MySQL 8)
 
-Run the four scripts in order:
+Run 01, 02, 03, 04 and 07 in order to build the database. 05 and 06 are demos that can be run any time after that.
+Triggers are loaded before the sample data so that they check it and set the invoice statuses (the work distribution
+file lists the seed as 02 and the triggers as 04).
 
 | File | What it does |
 |---|---|
-| `01_schema.sql` | Creates `adledger_db`, 11 tables, PK/FK, NOT NULL, UNIQUE, CHECK, DEFAULT, indexes |
+| `01_schema.sql` | Creates `adledger_db`, 11 tables, PK/FK, NOT NULL, UNIQUE, CHECK, DEFAULT |
 | `02_triggers.sql` | Invoice auto-status (Paid / Partial / Overdue), overpayment block, lead status log, sale → lead Converted |
 | `03_views.sql` | `vw_campaign_performance`, `vw_dashboard_summary`, `vw_invoice_balance`, `vw_outstanding_invoices`, `vw_client_summary`, `vw_leads_by_status` |
 | `04_seed.sql` | Sample data (same as the frontend demo data) |
+| `05_queries.sql` | 10 report queries: JOINs, subqueries, GROUP BY / HAVING, CTE, window functions |
+| `06_transactions.sql` | COMMIT, ROLLBACK, SAVEPOINT and automatic rollback on error |
+| `07_indexes.sql` | Indexes on date and status columns; EXPLAIN results in `explain_results.md` |
+| `erd.png` / `erd.svg` | ER diagram with cardinality |
+| `normalization.md` | 1NF → 2NF → 3NF |
 
 From a terminal (or open each file in MySQL Workbench and run it):
 
@@ -41,6 +48,7 @@ mysql -u root -p < 01_schema.sql
 mysql -u root -p < 02_triggers.sql
 mysql -u root -p < 03_views.sql
 mysql -u root -p < 04_seed.sql
+mysql -u root -p < 07_indexes.sql
 ```
 
 Seeded test logins (all use password `password123`):
@@ -77,3 +85,15 @@ Recording a payment runs as an explicit transaction (`START TRANSACTION … COMM
 
 - `USE_MOCK: true` – runs on built-in sample data, no backend needed (open `frontend/index.html`).
 - `USE_MOCK: false` – uses the Flask API. Open **http://localhost:5000** (always `localhost`, not `127.0.0.1`, so the login cookie works).
+
+## 4. Deployment (free plans)
+
+| Part | Where |
+|---|---|
+| Frontend | Vercel project `adledger-frontend`, root folder `frontend` – https://adledger-frontend.vercel.app |
+| Backend | Vercel project `adledger-api`, root folder `backend` |
+| Database | Aiven for MySQL, free plan |
+
+Both Vercel projects redeploy on every push to `main`. The frontend forwards `/api/*` to the backend (`frontend/vercel.json`).
+The backend reads `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `DB_SSL` from its Vercel environment variables.
+Aiven powers a free database off when it is not used for a long time; power it on again in the Aiven console.

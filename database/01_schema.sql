@@ -178,12 +178,5 @@ CREATE TABLE lead_status_log (
         REFERENCES `lead` (lead_id) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
--- ---------------------------------------------------------------------
--- Indexes on columns used for joins / filters in reports
--- (InnoDB already indexes PK, UNIQUE and FK columns)
--- ---------------------------------------------------------------------
-CREATE INDEX idx_lead_status     ON `lead` (status);
-CREATE INDEX idx_lead_date       ON `lead` (lead_date);
-CREATE INDEX idx_sale_date       ON sale (sale_date);
-CREATE INDEX idx_invoice_status  ON invoice (status);
-CREATE INDEX idx_campaign_status ON campaign (status);
+-- InnoDB already indexes PK, UNIQUE and FK columns.
+-- Extra indexes for dates and report filters are in 07_indexes.sql.

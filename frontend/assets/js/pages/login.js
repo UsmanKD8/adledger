@@ -1,13 +1,18 @@
-if (Session.get()) window.location.href = 'pages/dashboard.html';
+if (Session.get()) window.location.replace('pages/dashboard.html');
 
 document.getElementById('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const form = new FormData(e.target);
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
   try {
     const { user } = await API.login(form.get('email'), form.get('password'));
     Session.set(user);
     window.location.href = 'pages/dashboard.html';
   } catch (err) {
     UI.toast(err.message, 'err');
+    btn.disabled = false;
+    btn.textContent = 'Sign in';
   }
 });

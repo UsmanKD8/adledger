@@ -6,7 +6,7 @@ const REF_LABEL = {
   clients: r => r.company_name,
   campaigns: r => r.campaign_name,
   leads: r => r.lead_name,
-  invoices: r => `INV-${String(r.invoice_id).padStart(4, '0')}`,
+  invoices: r => `INV-${String(r.invoice_id).padStart(4, '0')} (${UI.money(r.total_amount)}, ${r.status})`,
 };
 
 const UI = {
@@ -21,6 +21,25 @@ const UI = {
   },
   badge(v) {
     return `<span class="badge badge-${String(v).toLowerCase().replace(/\s+/g, '-')}">${UI.esc(v)}</span>`;
+  },
+
+  loading() {
+    document.getElementById('content').innerHTML = '<div class="state"><div class="spinner"></div>Loading…</div>';
+  },
+
+  // Runs a page's load function; shows a spinner first and an error box with Retry if it fails.
+  async loadPage(fn) {
+    UI.loading();
+    try { await fn(); } catch (err) {
+      const content = document.getElementById('content');
+      content.innerHTML = `
+        <div class="card state" role="alert">
+          <h2>Could not load this page</h2>
+          <p class="muted">${UI.esc(err.message)}</p>
+          <button class="btn btn-primary">Try again</button>
+        </div>`;
+      content.querySelector('button').addEventListener('click', () => UI.loadPage(fn));
+    }
   },
 
   toast(msg, type = 'ok') {
@@ -43,20 +62,26 @@ const UI = {
           <button type="submit" class="btn btn-primary">Save</button>
         </div>
       </form>`;
-    const close = () => wrap.remove();
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+    document.addEventListener('keydown', onKey);
     wrap.addEventListener('click', e => { if (e.target === wrap || e.target.hasAttribute('data-close')) close(); });
     wrap.querySelector('form').addEventListener('submit', async e => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(e.target).entries());
+      const save = e.target.querySelector('[type=submit]');
+      save.disabled = true;
       try { await onSubmit(data); close(); } catch (err) { UI.toast(err.message, 'err'); }
+      save.disabled = false;
     });
     document.body.appendChild(wrap);
     wrap.querySelector('input, select, textarea')?.focus();
   },
 
-  fieldInput(f, value, refs) {
-    const v = value ?? f.default ?? '';
-    const req = f.required ? 'required' : '';
+  fieldInput(f, value, refs, isNew) {
+    const v = value ?? (isNew ? f.default : '') ?? '';
+    const required = f.required || (isNew && f.requiredOnCreate);
+    const req = required ? 'required' : '';
     let input;
     if (f.ref) {
       input = `<select name="${f.key}" ${req}><option value="">Select…</option>${refs[f.ref]
@@ -69,7 +94,7 @@ const UI = {
       const extra = f.type === 'number' ? 'min="0" step="any"' : '';
       input = `<input name="${f.key}" type="${f.type || 'text'}" value="${UI.esc(v)}" ${extra} ${req}>`;
     }
-    return `<label class="field ${f.type === 'textarea' ? 'field-wide' : ''}"><span>${UI.esc(f.label)}${f.required ? ' *' : ''}</span>${input}</label>`;
+    return `<label class="field ${f.type === 'textarea' ? 'field-wide' : ''}"><span>${UI.esc(f.label)}${required ? ' *' : ''}</span>${input}${!isNew && f.editHint ? `<small>${UI.esc(f.editHint)}</small>` : ''}</label>`;
   },
 
   cellValue(f, row, refs) {
@@ -84,52 +109,85 @@ const UI = {
     return UI.esc(v);
   },
 
+  // Plain text of a cell, used by the search box and sorting.
+  cellText(f, row, refs) {
+    if (f.ref) {
+      const r = refs[f.ref].find(x => x[ID_KEYS[f.ref]] == row[f.key]);
+      return r ? REF_LABEL[f.ref](r) : '';
+    }
+    return String(row[f.key] ?? '');
+  },
+
+  // Same rules as the backend (resources.py / crud.py), so users only see buttons that work.
+  can(action, resource) {
+    const role = Session.get()?.role;
+    if (resource === 'users' && role !== 'Admin') return false;
+    return action === 'delete' ? role === 'Admin' || role === 'Manager' : true;
+  },
+
   /**
    * Builds a full list/add/edit/delete page from a config object:
-   * { resource, title, singular, fields: [{ key, label, type, required, ref, options, money, badge, table }] }
+   * { resource, title, singular, fields: [{ key, label, type, required, ref, options, money, badge, table, form }] }
+   * table: false hides the field in the list, form: false hides it in the form.
    */
-  async crudPage(cfg) {
+  crudPage(cfg) {
+    return UI.loadPage(() => UI.buildCrudPage(cfg));
+  },
+
+  async buildCrudPage(cfg) {
     const idKey = ID_KEYS[cfg.resource];
+    const canWrite = UI.can('write', cfg.resource);
+    const canDelete = UI.can('delete', cfg.resource);
+
+    // Load the rows and every table used in dropdowns together.
+    const refs = {};
+    const refNames = [...new Set(cfg.fields.filter(f => f.ref).map(f => f.ref))];
+    const loadRefs = async () => {
+      const lists = await Promise.all(refNames.map(n => API.list(n)));
+      refNames.forEach((n, i) => { refs[n] = lists[i]; });
+    };
+    let rows = [];
+    const fetchAll = async () => { [rows] = await Promise.all([API.list(cfg.resource), loadRefs()]); };
+    await fetchAll();
+
     const content = document.getElementById('content');
     content.innerHTML = `
       <div class="page-head">
-        <div><h1>${cfg.title}</h1><p class="muted">${cfg.subtitle || ''}</p></div>
+        <div><h1>${cfg.title}</h1><p class="muted">${cfg.subtitle || ''} · <span id="rowCount"></span></p></div>
         <div class="page-actions">
-          <input type="search" class="search" placeholder="Search…">
-          <button class="btn btn-primary" id="addBtn">+ Add ${cfg.singular}</button>
+          <input type="search" class="search" placeholder="Search…" aria-label="Search ${cfg.title}">
+          ${canWrite ? `<button class="btn btn-primary" id="addBtn">+ Add ${cfg.singular}</button>` : ''}
         </div>
       </div>
       <div class="card table-wrap"><table class="table"><thead></thead><tbody></tbody></table></div>`;
-
-    const refs = {};
-    for (const f of cfg.fields) if (f.ref && !refs[f.ref]) refs[f.ref] = await API.list(f.ref);
 
     const cols = cfg.fields.filter(f => f.table !== false);
     const tbody = content.querySelector('tbody');
     const search = content.querySelector('.search');
     content.querySelector('thead').innerHTML =
-      `<tr><th>#</th>${cols.map(c => `<th>${c.label}</th>`).join('')}<th></th></tr>`;
+      `<tr><th>#</th>${cols.map(c => `<th class="${c.type === 'number' ? 'num' : ''}">${c.label}</th>`).join('')}<th></th></tr>`;
 
-    let rows = [];
     const render = () => {
       const q = search.value.toLowerCase();
-      const shown = rows.filter(r => !q || cols.some(c => UI.cellValue(c, r, refs).toLowerCase().includes(q)));
+      const shown = rows.filter(r => !q || cols.some(c => UI.cellText(c, r, refs).toLowerCase().includes(q)));
+      content.querySelector('#rowCount').textContent = `${shown.length} of ${rows.length} records`;
       tbody.innerHTML = shown.length
         ? shown.map(r => `
           <tr>
             <td class="muted">${r[idKey]}</td>
-            ${cols.map(c => `<td>${UI.cellValue(c, r, refs)}</td>`).join('')}
+            ${cols.map(c => `<td class="${c.type === 'number' ? 'num' : ''}">${UI.cellValue(c, r, refs)}</td>`).join('')}
             <td class="row-actions">
-              <button class="btn btn-sm" data-edit="${r[idKey]}">Edit</button>
-              <button class="btn btn-sm btn-danger" data-del="${r[idKey]}">Delete</button>
+              ${canWrite ? `<button class="btn btn-sm" data-edit="${r[idKey]}">Edit</button>` : ''}
+              ${canDelete ? `<button class="btn btn-sm btn-danger" data-del="${r[idKey]}">Delete</button>` : ''}
             </td>
           </tr>`).join('')
         : `<tr><td colspan="${cols.length + 2}" class="empty">No records found</td></tr>`;
     };
-    const load = async () => { rows = await API.list(cfg.resource); render(); };
+    const load = async () => { await fetchAll(); render(); };
 
     const openForm = row => {
-      const body = `<div class="form-grid">${cfg.fields.map(f => UI.fieldInput(f, row?.[f.key], refs)).join('')}</div>`;
+      const body = `<div class="form-grid">${cfg.fields.filter(f => f.form !== false)
+        .map(f => UI.fieldInput(f, row?.[f.key], refs, !row)).join('')}</div>`;
       UI.openModal(`${row ? 'Edit' : 'Add'} ${cfg.singular}`, body, async data => {
         if (row) await API.update(cfg.resource, row[idKey], data);
         else await API.create(cfg.resource, data);
@@ -139,7 +197,7 @@ const UI = {
     };
 
     search.addEventListener('input', render);
-    content.querySelector('#addBtn').addEventListener('click', () => openForm(null));
+    content.querySelector('#addBtn')?.addEventListener('click', () => openForm(null));
     tbody.addEventListener('click', async e => {
       const editId = e.target.dataset.edit;
       const delId = e.target.dataset.del;
@@ -150,6 +208,6 @@ const UI = {
       }
     });
 
-    await load();
+    render();
   },
 };

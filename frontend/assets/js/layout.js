@@ -20,15 +20,15 @@ const NAV = [
 ];
 
 const Session = {
-  get() { try { return JSON.parse(sessionStorage.getItem('adledger_user')); } catch { return null; } },
-  set(user) { try { sessionStorage.setItem('adledger_user', JSON.stringify(user)); } catch {} },
-  clear() { try { sessionStorage.removeItem('adledger_user'); } catch {} },
+  get() { try { return JSON.parse(localStorage.getItem('adledger_user')); } catch { return null; } },
+  set(user) { try { localStorage.setItem('adledger_user', JSON.stringify(user)); } catch {} },
+  clear() { try { localStorage.removeItem('adledger_user'); } catch {} },
 };
 
 const Layout = {
   init(activeKey) {
     const user = Session.get();
-    if (!user) { window.location.href = '../index.html'; return; }
+    if (!user) { window.location.replace('../index.html'); throw new Error('Not logged in'); }
 
     document.body.innerHTML = `
       <div class="app">
@@ -52,7 +52,11 @@ const Layout = {
         </div>
       </div>`;
 
-    document.querySelector('.menu-btn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+    document.querySelector('.menu-btn').addEventListener('click', e => {
+      e.stopPropagation();
+      document.body.classList.toggle('nav-open');
+    });
+    document.querySelector('.main').addEventListener('click', () => document.body.classList.remove('nav-open'));
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await API.logout();
       Session.clear();
