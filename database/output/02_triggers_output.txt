@@ -1,0 +1,24 @@
+-- Output of the trigger checks in 02_triggers.sql on MySQL 8.4.9 (local), run on 2026-12-07 with the sample data from 04_seed.sql
+
+mysql> INSERT INTO payment (invoice_id, payment_date, amount) VALUES (1, '2026-12-07', 1000);
+ERROR 1644 (45000) at line 1: Payment exceeds the remaining invoice balance
+
+mysql> INSERT INTO sale (lead_id, sale_date, sale_amount) VALUES (5, '2026-12-07', 1000);
+ERROR 1644 (45000) at line 1: Cannot record a sale for a lost lead
+
+mysql> UPDATE invoice SET total_amount = 100 WHERE invoice_id = 1;
+ERROR 1644 (45000) at line 1: Invoice total cannot be less than the amount already paid
+
+mysql> UPDATE invoice SET status = 'Paid' WHERE invoice_id = 4;
++--------------+
+| rows_changed |
++--------------+
+|            0 |
++--------------+
+
+mysql> SELECT invoice_id, status FROM invoice WHERE invoice_id = 4;  -- status stays Overdue: the trigger ignores the typed value
++------------+---------+
+| invoice_id | status  |
++------------+---------+
+|          4 | Overdue |
++------------+---------+

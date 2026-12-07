@@ -2,6 +2,8 @@
 
 CSC204 Database Systems project. MySQL + Python Flask + HTML/CSS/JS.
 
+**Live:** https://adledger-frontend.vercel.app · **Full guide:** [PROJECT_GUIDE.md](PROJECT_GUIDE.md)
+
 ```
 DB PROJECT FOLDER/
 ├── database/     MySQL scripts, ER diagram, normalization
