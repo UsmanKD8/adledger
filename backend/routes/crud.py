@@ -12,7 +12,7 @@ from werkzeug.security import generate_password_hash
 
 from db import execute, get_db, query
 from resources import RESOURCES
-from utils.auth import has_role, login_required
+from utils.auth import current_user, has_role, login_required
 
 bp = Blueprint("crud", __name__, url_prefix="/api")
 
@@ -33,6 +33,11 @@ def check_write_access(res):
 def clean_payload(res, data):
     """Keep only known columns; empty form fields become NULL."""
     return {c: (data[c] if data[c] != "" else None) for c in res["columns"] if c in data}
+
+
+def check_password(password):
+    if not password or len(password) < 8:
+        abort(400, description="Password must be at least 8 characters")
 
 
 def fetch_one(res, row_id):
@@ -67,8 +72,7 @@ def create_row(resource):
     data = clean_payload(res, raw)
 
     if resource == "users":
-        if not raw.get("password"):
-            abort(400, description="Password is required")
+        check_password(raw.get("password"))
         data["password_hash"] = generate_password_hash(raw["password"])
     if resource == "payments":
         return create_payment(data)
@@ -121,6 +125,7 @@ def update_row(resource, row_id):
     raw = request.get_json(silent=True) or {}
     data = clean_payload(res, raw)
     if resource == "users" and raw.get("password"):
+        check_password(raw["password"])
         data["password_hash"] = generate_password_hash(raw["password"])
     if not data:
         abort(400, description="No data sent")
@@ -141,5 +146,7 @@ def delete_row(resource, row_id):
         abort(403, description="Only Admin or Manager can delete records")
     if fetch_one(res, row_id) is None:
         abort(404, description="Record not found")
+    if resource == "users" and row_id == current_user()["user_id"]:
+        abort(400, description="You cannot delete your own account")
     execute(f"DELETE FROM {res['table']} WHERE {res['pk']} = %s", (row_id,))
     return jsonify(ok=True)

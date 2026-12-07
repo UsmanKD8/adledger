@@ -64,12 +64,29 @@ const API = {
 
   login(email, password) {
     if (CONFIG.USE_MOCK) {
-      // Same seeded logins as 04_seed.sql
-      const user = MOCK.users.find(u => u.email === email);
-      if (!user || password !== 'password123') return Promise.reject(new Error('Invalid email or password'));
-      return Promise.resolve({ user });
+      return Mock.login(email, password);
     }
     return this.request('/auth/login', 'POST', { email, password });
+  },
+
+  signup(fullName, email, password) {
+    if (CONFIG.USE_MOCK) return Mock.signup(fullName, email, password);
+    return this.request('/auth/signup', 'POST', { full_name: fullName, email, password });
+  },
+
+  // Runs login/signup against the server. If the server or database cannot be
+  // reached, switches to demo mode and runs it again on the sample data.
+  async withDemoFallback(fn) {
+    try {
+      return await fn();
+    } catch (err) {
+      // 4xx = the server answered (wrong password, email taken, ...): show that error.
+      if (CONFIG.USE_MOCK || (err.status >= 400 && err.status < 500)) throw err;
+      CONFIG.USE_MOCK = true;
+      const result = await fn();
+      localStorage.setItem('adledger_demo', '1');
+      return result;
+    }
   },
 
   logout() {
@@ -81,6 +98,35 @@ const API = {
 // In-memory stand-in for the database, including the behaviour that the
 // real DB gets from triggers and views.
 const Mock = {
+  // Demo accounts keep only a SHA-256 hash of their password, never the password itself.
+  async hash(text) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+  },
+
+  publicUser(u) {
+    return { user_id: u.user_id, full_name: u.full_name, email: u.email, role: u.role };
+  },
+
+  async login(email, password) {
+    const user = MOCK.users.find(u => u.email === String(email).trim().toLowerCase());
+    // Seeded users (04_seed.sql) use password123; demo sign-ups use their own password.
+    const ok = user && (user.demo_hash ? user.demo_hash === await this.hash(password) : password === 'password123');
+    if (!ok) throw Object.assign(new Error('Invalid email or password'), { status: 401 });
+    return { user: this.publicUser(user) };
+  },
+
+  async signup(fullName, email, password) {
+    email = String(email).trim().toLowerCase();
+    fullName = String(fullName).trim();
+    if (!fullName || !email || !password) throw new Error('Name, email and password are required');
+    if (password.length < 8) throw new Error('Password must be at least 8 characters');
+    if (MOCK.users.some(u => u.email === email)) throw new Error('An account with this email already exists');
+    const demo_hash = await this.hash(password);
+    const row = await this.run(() => this.create('users', { full_name: fullName, email, role: 'Sales', demo_hash }));
+    return { user: this.publicUser(row) };
+  },
+
   // Runs a change, saves the demo data, and turns thrown rule errors into a rejected promise.
   run(fn) {
     try {

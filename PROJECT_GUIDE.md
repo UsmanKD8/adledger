@@ -11,7 +11,12 @@ Campaign-to-Revenue Intelligence Platform · CSC204 Database Systems
 
 ## 1. Logins
 
-All three use the password `password123`. They are sample accounts from `database/04_seed.sql`.
+**Sign in:** https://adledger-frontend.vercel.app · **Create an account:** https://adledger-frontend.vercel.app/signup.html
+
+Anyone can create an account on the sign-up page. New accounts always get the **Sales** role; an Admin can change the
+role on the Agency Users page.
+
+These sample accounts all use the password `password123` (from `database/04_seed.sql`):
 
 | Email | Role | Can do |
 |---|---|---|
@@ -33,11 +38,13 @@ All three use the password `password123`. They are sample accounts from `databas
 2. Vercel → project `adledger-api` → Settings → Environment Variables → `DB_PASSWORD` → ⋯ → Edit → paste → Save
    (do this for every `DB_PASSWORD` row).
 3. Vercel → `adledger-api` → Deployments → newest → ⋯ → **Redeploy**.
-4. Load the tables once: open a terminal and run
-   `curl -X POST https://adledger-api.vercel.app/api/setup`
+4. Load the tables once. The setup route is switched off by default. In Vercel add an environment variable
+   `SETUP_TOKEN` with any long random text, redeploy, then run
+   `curl -X POST -H "X-Setup-Token: <the same text>" https://adledger-api.vercel.app/api/setup`
    It answers `"ok": true` and lists the scripts it ran.
-5. Then delete `backend/routes/setup.py`, remove `setup` from `backend/app.py` (the import and `register_blueprint(setup.bp)`), and push. Anyone can call this route
-   and it needs no login, so it must not stay online.
+5. Delete `SETUP_TOKEN` in Vercel again and redeploy, so the route is switched off.
+6. Sign in as `admin@adledger.test` and give the three sample accounts new passwords (Agency Users → Edit),
+   because `password123` is written in the public code.
 
 > **Important:** Aiven will retire its free MySQL plan on **21 December 2026**. After that date the online database
 > stops working, and the live site goes back to demo mode. If the project is needed after that date, move the
@@ -57,7 +64,7 @@ adledger/
 
 ### Frontend (Usman)
 
-- `index.html` is the login page; `pages/` holds the 12 screens: Dashboard, Attribution Reports, Clients, Campaigns, Ad Spend,
+- `index.html` is the sign-in page and `signup.html` the create-account page; `pages/` holds the 12 screens: Dashboard, Attribution Reports, Clients, Campaigns, Ad Spend,
   Deliverables, Leads, Follow-ups, Sales, Invoices, Payments and Agency Users.
 - `assets/js/api.js` is the only file that talks to the backend. `assets/js/ui.js` builds every list/add/edit/delete page
   from a small config in `assets/js/pages/*.js`.
@@ -98,6 +105,7 @@ starting point. Whatever is built must keep this API, because the frontend depen
 | Method and path | What it does |
 |---|---|
 | `POST /api/auth/login` | body `{"email", "password"}` → `{"user": {user_id, full_name, email, role}}` and a session cookie |
+| `POST /api/auth/signup` | body `{"full_name", "email", "password"}` → creates a Sales account, logs it in, answers 201 with `{"user": …}` |
 | `POST /api/auth/logout`, `GET /api/auth/me` | log out, current user |
 | `GET /api/<resource>` | list rows |
 | `GET /api/<resource>/<id>` | one row |
@@ -136,7 +144,31 @@ Rules the frontend expects:
 To look at the frontend alone without MySQL or Python, serve the `frontend` folder (for example `python -m http.server 5500`
 inside it) and open http://localhost:5500. The login switches to demo mode by itself.
 
-## 5. Notes
+## 5. Security
+
+| Protection | Where |
+|---|---|
+| Passwords are stored only as salted hashes (PBKDF2); demo mode keeps only a SHA-256 hash in the browser | `routes/auth.py`, `routes/crud.py`, `assets/js/api.js` |
+| Passwords need at least 8 characters | sign-up, Agency Users |
+| Sign-up always gives the Sales role; a role sent by the browser is ignored | `routes/auth.py` |
+| At most 10 failed sign-ins per 15 minutes and 5 sign-ups per hour from one address | `utils/rate_limit.py` |
+| Login cookie is HttpOnly, SameSite=Lax, and HTTPS-only on Vercel | `config.py` |
+| Session key is never a known value (random if neither SECRET_KEY nor DB_PASSWORD is set) | `config.py` |
+| Role checks on the server: only Admin manages users, only Admin/Manager delete, nobody deletes their own account | `routes/crud.py` |
+| All SQL uses parameters, and only whitelisted tables and columns can be written | `routes/crud.py`, `resources.py` |
+| Everything shown on a page is HTML-escaped; a Content-Security-Policy only allows the site's own scripts | `assets/js/ui.js`, `app.py`, `frontend/vercel.json` |
+| Pages cannot be shown inside another site (clickjacking) | `X-Frame-Options: DENY` |
+| One-time database setup is switched off unless SETUP_TOKEN is set, and then needs that token | `routes/setup.py` |
+| Database connection uses TLS | `db.py` (`DB_SSL=true`) |
+
+Still to do for a real (non-demo) deployment:
+
+- Set `SECRET_KEY` in Vercel to a long random value.
+- Put Aiven's CA certificate (Aiven → Overview → CA certificate → Show; it is not secret) in the `DB_SSL_CA` variable so
+  the backend also checks that it is talking to the real database server.
+- Change the sample passwords, as described in section 2.
+
+## 6. Notes
 
 - The sample logins are in the public repository, so anyone with the link can log in. That is fine for a demo; do not put real data in it.
 - Both Vercel projects redeploy by themselves on every push to `main`.

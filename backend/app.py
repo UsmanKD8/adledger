@@ -50,6 +50,12 @@ CHECK_MESSAGES = {
 }
 
 
+# Only this site's own scripts may run; pages cannot be shown inside other sites.
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+       "img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; "
+       "base-uri 'self'; form-action 'self'")
+
+
 class JSONProvider(DefaultJSONProvider):
     """Send dates as YYYY-MM-DD and DECIMAL as numbers (what the frontend expects)."""
 
@@ -73,6 +79,16 @@ def create_app():
     app.register_blueprint(setup.bp)
     app.register_blueprint(crud.bp)
     app.teardown_appcontext(close_db)
+
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        response.headers.setdefault("Content-Security-Policy", CSP)
+        if app.config["SESSION_COOKIE_SECURE"]:
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+        return response
 
     @app.get("/api/health")
     def health():

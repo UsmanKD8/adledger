@@ -9,6 +9,6 @@ UI.crudPage({
     { key: 'email', label: 'Email', type: 'email', required: true },
     { key: 'role', label: 'Role', options: ['Admin', 'Manager', 'Sales'] },
     // Sent to the backend, which stores only password_hash.
-    { key: 'password', label: 'Password', type: 'password', table: false, requiredOnCreate: true, editHint: 'Leave empty to keep the current password' },
+    { key: 'password', label: 'Password', type: 'password', table: false, requiredOnCreate: true, editHint: 'At least 8 characters. Leave empty to keep the current password', minlength: 8 },
   ],
 });

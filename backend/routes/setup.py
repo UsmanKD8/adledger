@@ -3,12 +3,20 @@ One-time database setup for the hosted MySQL.
 
 POST /api/setup runs the SCRIPTS below (read from the public GitHub repo) using
 the backend's own DB credentials. It refuses to run once adledger_db exists,
-so it cannot wipe live data. Remove this route after the first setup.
+so it cannot wipe live data.
+
+The route is switched off unless the SETUP_TOKEN environment variable is set,
+and the caller must send the same value in the X-Setup-Token header:
+
+    curl -X POST -H "X-Setup-Token: <value>" https://adledger-api.vercel.app/api/setup
+
+Remove SETUP_TOKEN from the environment again after the first setup.
 """
+import hmac
 import urllib.request
 
 import pymysql
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, abort, current_app, jsonify, request
 
 from db import ssl_options
 
@@ -40,6 +48,11 @@ def split_statements(sql):
 @bp.post("/setup")
 def setup():
     cfg = current_app.config
+    token = request.headers.get("X-Setup-Token", "")
+    if not cfg["SETUP_TOKEN"]:
+        abort(404)
+    if not hmac.compare_digest(token.encode(), cfg["SETUP_TOKEN"].encode()):
+        abort(403, description="Wrong setup token")
     conn = pymysql.connect(
         host=cfg["DB_HOST"], port=cfg["DB_PORT"], user=cfg["DB_USER"],
         password=cfg["DB_PASSWORD"], autocommit=True, charset="utf8mb4",

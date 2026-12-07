@@ -143,3 +143,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid rgba(79, 70, 229,
 .stack .table th:first-child, .stack .table td:first-child { padding-left: 18px; }
 .stack .table th:last-child, .stack .table td:last-child { padding-right: 18px; }
 @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .kpi .value { font-size: 19px; } }
+
+/* ---------- Sign in / sign up ---------- */
+.auth-title { font-size: 20px; margin: 22px 0 0; }
+.auth-card form { margin-top: 14px; }
+.auth-card .field small { color: var(--muted); font-size: 12px; }
+.auth-switch { text-align: center; margin: 18px 0 0; color: var(--muted); }
+.auth-switch a { font-weight: 600; }
+.auth-note { font-size: 12px; text-align: center; margin: 8px 0 0; }

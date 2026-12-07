@@ -91,7 +91,7 @@ const UI = {
     } else if (f.type === 'textarea') {
       input = `<textarea name="${f.key}" rows="3" ${req}>${UI.esc(v)}</textarea>`;
     } else {
-      const extra = f.type === 'number' ? 'min="0" step="any"' : '';
+      const extra = f.type === 'number' ? 'min="0" step="any"' : f.minlength ? `minlength="${f.minlength}"` : '';
       input = `<input name="${f.key}" type="${f.type || 'text'}" value="${UI.esc(v)}" ${extra} ${req}>`;
     }
     return `<label class="field ${f.type === 'textarea' ? 'field-wide' : ''}"><span>${UI.esc(f.label)}${required ? ' *' : ''}</span>${input}${!isNew && f.editHint ? `<small>${UI.esc(f.editHint)}</small>` : ''}</label>`;
