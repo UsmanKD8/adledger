@@ -42,7 +42,7 @@ const Layout = {
         <div class="main">
           <header class="topbar">
             <button class="icon-btn menu-btn" aria-label="Menu">☰</button>
-            <span class="muted">${CONFIG.USE_MOCK ? 'Demo mode · sample data' : ''}</span>
+            <span class="muted">${CONFIG.USE_MOCK ? '<span class="badge badge-contacted">Demo mode</span> Database is offline, showing sample data saved in this browser' : ''}</span>
             <div class="user">
               <span>${UI.esc(user.full_name)} <small class="muted">(${UI.esc(user.role)})</small></span>
               <button class="btn btn-sm" id="logoutBtn">Logout</button>
@@ -60,6 +60,7 @@ const Layout = {
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await API.logout();
       Session.clear();
+      localStorage.removeItem('adledger_demo');
       window.location.href = '../index.html';
     });
   },

@@ -1,5 +1,6 @@
 // Sample data that mirrors the adledger_db tables.
-// Used only while CONFIG.USE_MOCK is true.
+// Used only while CONFIG.USE_MOCK is true (demo mode). Changes made in demo
+// mode are kept in this browser's localStorage, so they survive page changes.
 const MOCK = {
   users: [
     { user_id: 1, full_name: 'Admin User', email: 'admin@adledger.test', role: 'Admin' },
@@ -71,3 +72,8 @@ const MOCK = {
     { deliverable_id: 4, campaign_id: 5, user_id: 2, title: 'Reel video (30s)', due_date: '2026-10-25', status: 'Pending' },
   ],
 };
+
+try {
+  const saved = JSON.parse(localStorage.getItem('adledger_mock'));
+  if (saved) Object.assign(MOCK, saved);
+} catch { /* keep the sample data */ }

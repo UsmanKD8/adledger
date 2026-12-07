@@ -18,7 +18,9 @@ const API = {
         body: body ? JSON.stringify(body) : undefined,
       });
     } catch {
-      throw new Error('Cannot reach the server. Check that the backend is running.');
+      const err = new Error('Cannot reach the server. Check that the backend is running.');
+      err.status = 0;
+      throw err;
     }
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && !path.startsWith('/auth/')) {
@@ -26,7 +28,11 @@ const API = {
       window.location.href = window.location.pathname.includes('/pages/') ? '../index.html' : 'index.html';
       return new Promise(() => {}); // page is leaving; nothing more to show
     }
-    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    if (!res.ok) {
+      const err = new Error(data.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
     return data;
   },
 
@@ -36,17 +42,17 @@ const API = {
   },
 
   create(resource, record) {
-    if (CONFIG.USE_MOCK) return Promise.resolve(Mock.create(resource, record));
+    if (CONFIG.USE_MOCK) return Mock.run(() => Mock.create(resource, record));
     return this.request(`/${resource}`, 'POST', record);
   },
 
   update(resource, id, record) {
-    if (CONFIG.USE_MOCK) return Promise.resolve(Mock.update(resource, id, record));
+    if (CONFIG.USE_MOCK) return Mock.run(() => Mock.update(resource, id, record));
     return this.request(`/${resource}/${id}`, 'PUT', record);
   },
 
   remove(resource, id) {
-    if (CONFIG.USE_MOCK) return Promise.resolve(Mock.remove(resource, id));
+    if (CONFIG.USE_MOCK) return Mock.run(() => Mock.remove(resource, id));
     return this.request(`/${resource}/${id}`, 'DELETE');
   },
 
@@ -58,7 +64,9 @@ const API = {
 
   login(email, password) {
     if (CONFIG.USE_MOCK) {
-      const user = MOCK.users.find(u => u.email === email) || MOCK.users[0];
+      // Same seeded logins as 04_seed.sql
+      const user = MOCK.users.find(u => u.email === email);
+      if (!user || password !== 'password123') return Promise.reject(new Error('Invalid email or password'));
       return Promise.resolve({ user });
     }
     return this.request('/auth/login', 'POST', { email, password });
@@ -73,11 +81,23 @@ const API = {
 // In-memory stand-in for the database, including the behaviour that the
 // real DB gets from triggers and views.
 const Mock = {
+  // Runs a change, saves the demo data, and turns thrown rule errors into a rejected promise.
+  run(fn) {
+    try {
+      const result = fn();
+      localStorage.setItem('adledger_mock', JSON.stringify(MOCK));
+      return Promise.resolve(result);
+    } catch (err) {
+      return Promise.reject(err);
+    }
+  },
+
   create(resource, record) {
     const key = ID_KEYS[resource];
     const id = Math.max(0, ...MOCK[resource].map(r => r[key])) + 1;
+    if (resource === 'payments') this.checkBalance(record.invoice_id, record.amount, null);
     const row = { ...record, [key]: id };
-    if (resource === 'invoices') row.status = 'Unpaid';
+    if (resource === 'invoices') { MOCK.invoices.push(row); this.syncInvoiceStatus(id); MOCK.invoices.pop(); }
     MOCK[resource].push(row);
     if (resource === 'payments') this.syncInvoiceStatus(row.invoice_id);
     return row;
@@ -86,15 +106,27 @@ const Mock = {
   update(resource, id, record) {
     const key = ID_KEYS[resource];
     const row = MOCK[resource].find(r => r[key] == id);
+    if (resource === 'payments') this.checkBalance(record.invoice_id ?? row.invoice_id, record.amount ?? row.amount, id);
     Object.assign(row, record);
-    if (resource === 'payments') this.syncInvoiceStatus(row.invoice_id);
+    if (resource === 'payments' || resource === 'invoices') this.syncInvoiceStatus(row.invoice_id);
     return row;
   },
 
   remove(resource, id) {
     const key = ID_KEYS[resource];
+    const row = MOCK[resource].find(r => r[key] == id);
     MOCK[resource] = MOCK[resource].filter(r => r[key] != id);
+    if (resource === 'payments' && row) this.syncInvoiceStatus(row.invoice_id);
     return { ok: true };
+  },
+
+  // Mirrors trg_payment_before_insert / _update.
+  checkBalance(invoiceId, amount, skipPaymentId) {
+    const inv = MOCK.invoices.find(i => i.invoice_id == invoiceId);
+    if (!inv) throw new Error('Invoice not found');
+    const paid = MOCK.payments.filter(p => p.invoice_id == invoiceId && p.payment_id != skipPaymentId)
+      .reduce((s, p) => s + Number(p.amount), 0);
+    if (paid + Number(amount) > Number(inv.total_amount)) throw new Error('Payment exceeds the remaining invoice balance');
   },
 
   // Mirrors the "invoice -> Paid" trigger.
@@ -102,7 +134,8 @@ const Mock = {
     const inv = MOCK.invoices.find(i => i.invoice_id == invoiceId);
     if (!inv) return;
     const paid = MOCK.payments.filter(p => p.invoice_id == invoiceId).reduce((s, p) => s + Number(p.amount), 0);
-    inv.status = paid >= inv.total_amount ? 'Paid' : paid > 0 ? 'Partial' : inv.status;
+    const overdue = new Date(inv.due_date) < new Date(new Date().toDateString());
+    inv.status = paid >= inv.total_amount ? 'Paid' : paid > 0 ? 'Partial' : overdue ? 'Overdue' : 'Unpaid';
   },
 
   // Mirrors the vw_campaign_performance view.
