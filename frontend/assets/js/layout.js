@@ -53,7 +53,7 @@ const Layout = {
     if (fullScreen) {
       document.body.innerHTML = `
         <header class="screen-bar">
-          <div class="brand"><span class="logo">A</span>${CONFIG.APP_NAME} <span class="screen-title">${nav.find(n => n.key === activeKey).label}</span></div>
+          <div class="brand"><img class="logo" src="../assets/img/logo.svg" alt="">${CONFIG.APP_NAME} <span class="screen-title">${nav.find(n => n.key === activeKey).label}</span></div>
           <span class="live" id="live"></span>
           <div class="user">
             <span>${UI.esc(user.full_name)} <small>(${UI.esc(user.role)})</small></span>
@@ -67,7 +67,7 @@ const Layout = {
     document.body.innerHTML = `
       <div class="app">
         <aside class="sidebar">
-          <div class="brand"><span class="logo">A</span>${CONFIG.APP_NAME}</div>
+          <div class="brand"><img class="logo" src="../assets/img/logo.svg" alt="">${CONFIG.APP_NAME}</div>
           <nav>${nav.map(n => n.section
             ? `<div class="nav-section">${n.section}</div>`
             : `<a href="${n.key}.html" ${n.newTab ? 'target="_blank" title="Opens in its own tab"' : ''} class="nav-link ${n.key === activeKey ? 'active' : ''}"><i>${n.icon}</i>${n.label}${n.newTab ? '<span class="new-tab">↗</span>' : ''}</a>`).join('')}

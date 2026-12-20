@@ -26,7 +26,7 @@ a { color: var(--primary); text-decoration: none; }
 .app { display: flex; min-height: 100vh; }
 .sidebar { width: 240px; background: var(--sidebar); color: var(--sidebar-text); padding: 20px 14px; position: fixed; inset: 0 auto 0 0; overflow-y: auto; z-index: 20; transition: transform .2s; }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 700; font-size: 18px; padding: 0 8px 20px; }
-.logo { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: grid; place-items: center; }
+.logo { width: 32px; height: 32px; border-radius: 8px; display: block; flex: none; }
 .nav-section { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin: 18px 10px 6px; opacity: .6; }
 .nav-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: var(--sidebar-text); }
 .nav-link i { width: 18px; text-align: center; font-style: normal; }
@@ -100,6 +100,18 @@ input:focus, select:focus, textarea:focus { outline: 2px solid rgba(79, 70, 229,
 .auth-card { width: min(400px, 100%); background: var(--surface); border-radius: 14px; padding: 32px; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
 .auth-card .brand { color: var(--text); padding: 0 0 8px; }
 .auth-card form { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.auth-card [hidden] { display: none !important; }
+.pick-label { margin: 6px 0 14px; font-size: 13px; color: var(--muted); }
+.choices { display: grid; gap: 10px; }
+.choices.two { grid-template-columns: 1fr 1fr; }
+.choice { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: #f7f8fc; color: var(--text); font: inherit; text-align: left; cursor: pointer; text-decoration: none; }
+.choice:hover, .choice:focus-visible { border-color: var(--primary); background: #eef0ff; text-decoration: none; }
+.choice b { font-size: 15px; }
+.choice small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.choices.two .choice { align-items: center; text-align: center; padding: 18px 10px; }
+.back-link { margin-top: 18px; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-size: 13px; cursor: pointer; }
+.back-link + .auth-title { margin-top: 8px; }
+.auth-card section form { margin-top: 0; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {

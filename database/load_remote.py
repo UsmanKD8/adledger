@@ -6,12 +6,15 @@ Loads the AdLedger tables, triggers, views and sample data into a hosted MySQL.
        DATABASE_URL=mysql://user:password@host:port/database
 2. Run:  backend/venv/Scripts/python.exe database/load_remote.py
 
+On Windows, connect-database.bat does both: copy the link, then double-click it.
+
 Hosts give you one ready-made database, often without the right to create
 another, so the CREATE DATABASE / USE lines of the scripts are skipped.
 It refuses to touch a database that already has tables. After a load that
 stopped half-way, `--reset` first removes AdLedger's own tables and views.
 """
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -78,7 +81,22 @@ def check_triggers(cur):
         cur.execute("DROP TABLE adledger_check")
 
 
+def save_copied_link():
+    """Save the link that was just copied (Windows clipboard). The link is never printed."""
+    link = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard"],
+                          capture_output=True, text=True).stdout.strip()
+    if not link.startswith("mysql://") or len(link.split()) != 1:
+        sys.exit("The copied text is not a database link. Copy the Connection URI in Filess, then try again.")
+    path = HERE / ".remote.env"
+    lines = path.read_text(encoding="utf8").splitlines() if path.exists() else []
+    lines = [line for line in lines if not line.startswith("DATABASE_URL=")]
+    path.write_text("\n".join([*lines, f"DATABASE_URL={link}"]) + "\n", encoding="utf8")
+    print("Link saved.")
+
+
 def main():
+    if "--from-clipboard" in sys.argv:
+        save_copied_link()
     env = {k: v for k, v in dotenv_values(HERE / ".remote.env").items() if v}
     if not env.get("DATABASE_URL"):
         sys.exit("Put DATABASE_URL=mysql://user:password@host:port/database in database/.remote.env first")
