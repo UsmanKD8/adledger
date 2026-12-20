@@ -59,8 +59,8 @@ to avoid NULLs; `sale.lead_id` is UNIQUE because a lead has at most one sale.
 
 **PK** in bold, *FK* in italics.
 
-- agency_user (**user_id**, full_name, email, password_hash, role, created_at)
 - client (**client_id**, company_name, contact_person, email, phone, industry, status)
+- agency_user (**user_id**, *client_id*, full_name, email, password_hash, role, created_at); `client_id` is filled only for customer accounts
 - campaign (**campaign_id**, *client_id*, campaign_name, platform, objective, start_date, end_date, budget, status)
 - ad_spend (**spend_id**, *campaign_id*, spend_date, amount, impressions, clicks)
 - lead (**lead_id**, *campaign_id*, lead_name, email, phone, source, lead_date, status)
@@ -70,6 +70,8 @@ to avoid NULLs; `sale.lead_id` is UNIQUE because a lead has at most one sale.
 - payment (**payment_id**, *invoice_id*, payment_date, amount, payment_method)
 - deliverable (**deliverable_id**, *campaign_id*, *user_id*, title, due_date, status)
 - lead_status_log (**log_id**, *lead_id*, old_status, new_status, changed_at), an audit table filled by a trigger
+- transaction_log (**txn_id**, *user_id*, txn_name, status, started_at, duration_ms, error_message)
+- transaction_step (***txn_id*, step_no**, action, table_name, detail, sql_text, result)
 
 Cardinality is shown in [erd.png](erd.png). Every relationship is one-to-many, except lead to sale, which is one to zero-or-one.
 
@@ -77,6 +79,9 @@ Cardinality is shown in [erd.png](erd.png). Every relationship is one-to-many, e
 
 Cost per lead, ROAS, conversion rate, amount paid and balance can all be calculated from other rows, so they are **not stored**.
 The views in `03_views.sql` calculate them when they are needed.
+
+The `role` of an account is not fully independent of `client_id` either: only a Customer has a client. A CHECK constraint
+(`chk_user_customer`) keeps the two in step.
 
 There are two deliberate exceptions, both kept correct by triggers (`02_triggers.sql`) instead of by the application:
 

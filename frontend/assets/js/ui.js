@@ -6,7 +6,7 @@ const REF_LABEL = {
   clients: r => r.company_name,
   campaigns: r => r.campaign_name,
   leads: r => r.lead_name,
-  invoices: r => `INV-${String(r.invoice_id).padStart(4, '0')} (${UI.money(r.total_amount)}, ${r.status})`,
+  invoices: r => `${UI.invoiceNo(r.invoice_id)} (${UI.money(r.total_amount)}, ${r.status})`,
 };
 
 const UI = {
@@ -21,6 +21,66 @@ const UI = {
   },
   badge(v) {
     return `<span class="badge badge-${String(v).toLowerCase().replace(/\s+/g, '-')}">${UI.esc(v)}</span>`;
+  },
+
+  invoiceNo: id => `INV-${String(id).padStart(4, '0')}`,
+  // "12:04:31" today, "18 Dec, 12:04" on other days.
+  time(iso) {
+    const d = new Date(iso);
+    return d.toDateString() === new Date().toDateString()
+      ? d.toLocaleTimeString('en-GB')
+      : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  },
+  kpiGrid(items) {
+    return `<div class="kpi-grid${items.length === 8 ? " kpi-4x2" : ""}">${items.map(([label, value]) =>
+      `<div class="card kpi"><div class="label">${UI.esc(label)}</div><div class="value">${UI.esc(value)}</div></div>`).join('')}</div>`;
+  },
+  // columns: [heading, row => html, isNumber]
+  table(title, columns, rows, empty) {
+    return `
+      <div class="card table-wrap">
+        <h2 class="card-title">${UI.esc(title)}</h2>
+        <table class="table">
+          <thead><tr>${columns.map(([h, , num]) => `<th class="${num ? 'num' : ''}">${UI.esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r => `<tr>${columns.map(([, cell, num]) => `<td class="${num ? 'num' : ''}">${cell(r)}</td>`).join('')}</tr>`).join('')
+            || `<tr><td colspan="${columns.length}" class="empty">${UI.esc(empty)}</td></tr>`}</tbody>
+        </table>
+      </div>`;
+  },
+  // rows: [label, value] drawn as bars on one scale
+  bars(title, rows) {
+    const max = Math.max(1, ...rows.map(([, v]) => v));
+    return `
+      <div class="card">
+        <h2>${UI.esc(title)}</h2>
+        ${rows.map(([label, v]) => `
+          <div class="bar-row"><span title="${UI.esc(label)}">${UI.esc(label)}</span>
+          <div class="bar"><span style="width:${(v / max) * 100}%"></span></div>
+          <strong>${UI.num(v)}</strong></div>`).join('')}
+      </div>`;
+  },
+
+  // Two bars per campaign on one shared scale, so spend and revenue compare directly.
+  spendRevenueChart(campaigns) {
+    const max = Math.max(1, ...campaigns.flatMap(c => [c.total_spend, c.total_revenue]));
+    const bar = (value, series, label) => `
+      <div class="cmp-bar" style="width:${(value / max) * 100}%;background:var(--series-${series})" title="${label}: ${UI.money(value)}">
+        <span>${UI.money(value)}</span></div>`;
+    return `
+      <div class="card">
+        <div class="chart-head">
+          <h2>Ad Spend vs Revenue by Campaign</h2>
+          <div class="legend">
+            <span><i style="background:var(--series-spend)"></i>Ad spend</span>
+            <span><i style="background:var(--series-revenue)"></i>Revenue</span>
+          </div>
+        </div>
+        ${campaigns.map(c => `
+          <div class="cmp-row" title="${UI.esc(c.campaign_name)} · ROAS ${UI.num(c.roas, 2)}x">
+            <div class="cmp-name">${UI.esc(c.campaign_name)}</div>
+            <div class="cmp-bars">${bar(c.total_spend, 'spend', 'Ad spend')}${bar(c.total_revenue, 'revenue', 'Revenue')}</div>
+          </div>`).join('') || '<p class="empty">No campaigns yet</p>'}
+      </div>`;
   },
 
   loading() {
@@ -50,7 +110,7 @@ const UI = {
     setTimeout(() => t.remove(), 2600);
   },
 
-  openModal(title, bodyHtml, onSubmit) {
+  openModal(title, bodyHtml, onSubmit, submitLabel = 'Save') {
     const wrap = document.createElement('div');
     wrap.className = 'modal-backdrop';
     wrap.innerHTML = `
@@ -59,7 +119,7 @@ const UI = {
         <div class="modal-body">${bodyHtml}</div>
         <div class="modal-foot">
           <button type="button" class="btn" data-close>Cancel</button>
-          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="submit" class="btn btn-primary">${UI.esc(submitLabel)}</button>
         </div>
       </form>`;
     const onKey = e => { if (e.key === 'Escape') close(); };
@@ -85,6 +145,7 @@ const UI = {
     let input;
     if (f.ref) {
       input = `<select name="${f.key}" ${req}><option value="">Select…</option>${refs[f.ref]
+        .filter(r => !f.refFilter || f.refFilter(r) || r[ID_KEYS[f.ref]] == v)
         .map(r => `<option value="${r[ID_KEYS[f.ref]]}" ${r[ID_KEYS[f.ref]] == v ? 'selected' : ''}>${UI.esc(REF_LABEL[f.ref](r))}</option>`).join('')}</select>`;
     } else if (f.options) {
       input = `<select name="${f.key}" ${req}>${f.options.map(o => `<option ${o == v ? 'selected' : ''}>${UI.esc(o)}</option>`).join('')}</select>`;

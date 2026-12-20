@@ -2,7 +2,7 @@
 -- AdLedger – 06_transactions.sql
 -- Transaction demo: START TRANSACTION ... COMMIT / ROLLBACK / SAVEPOINT.
 -- Every part cleans up after itself, so the sample data is unchanged.
--- (The backend does the same thing in create_payment(), routes/crud.py.)
+-- (The backend does the same thing in record_payment(), utils/billing.py.)
 -- =====================================================================
 USE adledger_db;
 

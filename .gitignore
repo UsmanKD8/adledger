@@ -6,3 +6,6 @@ __pycache__/
 .vercel/
 .claude/
 *.docx
+AdLedger_Database_Export/
+AdLedger_Database_Export.zip
+AdLedger_Complete_Project.zip

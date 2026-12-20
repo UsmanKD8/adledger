@@ -1,0 +1,530 @@
+// Demo mode: an in-browser stand-in for the Flask API and the MySQL database.
+// It returns the same shapes as the real API and copies the rules that the
+// database enforces (constraints, triggers, views and transactions).
+// A transaction here keeps a copy of the data and puts it back on ROLLBACK.
+
+const MOCK_TABLES = {
+  users: ['agency_user', 'user account'], clients: ['client', 'client'], campaigns: ['campaign', 'campaign'],
+  ad_spend: ['ad_spend', 'ad spend record'], leads: ['lead', 'lead'], followups: ['lead_followup', 'follow-up'],
+  sales: ['sale', 'sale'], invoices: ['invoice', 'invoice'], payments: ['payment', 'payment'],
+  deliverables: ['deliverable', 'deliverable'],
+};
+
+// Foreign keys of 01_schema.sql: [child, column, parent, what happens when the parent is deleted]
+const MOCK_FOREIGN_KEYS = [
+  ['users', 'client_id', 'clients', 'RESTRICT'],
+  ['campaigns', 'client_id', 'clients', 'RESTRICT'],
+  ['invoices', 'client_id', 'clients', 'RESTRICT'],
+  ['ad_spend', 'campaign_id', 'campaigns', 'CASCADE'],
+  ['deliverables', 'campaign_id', 'campaigns', 'CASCADE'],
+  ['leads', 'campaign_id', 'campaigns', 'RESTRICT'],
+  ['sales', 'lead_id', 'leads', 'RESTRICT'],
+  ['followups', 'lead_id', 'leads', 'CASCADE'],
+  ['lead_status_log', 'lead_id', 'leads', 'CASCADE'],
+  ['followups', 'user_id', 'users', 'RESTRICT'],
+  ['deliverables', 'user_id', 'users', 'RESTRICT'],
+  ['payments', 'invoice_id', 'invoices', 'CASCADE'],
+];
+
+const Mock = {
+  today: () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+  invoiceNo: id => `INV-${String(id).padStart(4, '0')}`,
+  find: (resource, id) => MOCK[resource].find(r => r[ID_KEYS[resource]] == id),
+  sum: (rows, key) => rows.reduce((s, r) => s + Number(r[key]), 0),
+  paid(invoiceId, skipPaymentId) {
+    return this.sum(MOCK.payments.filter(p => p.invoice_id == invoiceId && p.payment_id != skipPaymentId), 'amount');
+  },
+
+  // Other tabs may have changed the data, so every call starts from the saved copy.
+  reload() {
+    const saved = localStorage.getItem(MOCK_KEY);
+    if (saved) Object.assign(MOCK, JSON.parse(saved));
+  },
+  save() { localStorage.setItem(MOCK_KEY, JSON.stringify(MOCK)); },
+
+  // ------------------------------------------------------------ transactions
+
+  /** Same idea as backend/utils/transaction.py: run the steps, then commit or undo all of them. */
+  transaction(name, work) {
+    this.reload();
+    const copy = JSON.stringify(MOCK);
+    const clock = performance.now();
+    const t = {
+      steps: [],
+      userId: Session.get()?.user_id ?? null,
+      cancelReason: null,
+      add(action, table_name, detail, sql_text = null, result = 'OK') {
+        this.steps.push({ step_no: this.steps.length + 1, action, table_name, detail, sql_text, result });
+      },
+      run(action, table, sql, detail, fn) {
+        try {
+          const value = fn?.();
+          this.add(action, table, detail, sql);
+          return value;
+        } catch (err) {
+          this.add(action, table, `${detail}: ${err.message}`, sql, 'FAILED');
+          throw err;
+        }
+      },
+      undo(from) {
+        this.steps.slice(from).forEach(s => {
+          if (s.result === 'OK' && ['INSERT', 'UPDATE', 'DELETE', 'TRIGGER'].includes(s.action)) s.result = 'UNDONE';
+        });
+      },
+      savepoint(label) {
+        this.add('SAVEPOINT', null, `Mark a point to return to: ${label}`, `SAVEPOINT ${label}`);
+        this.point = { label, data: JSON.stringify(MOCK), at: this.steps.length };
+      },
+      rollbackToSavepoint() {
+        Object.assign(MOCK, JSON.parse(this.point.data));
+        this.undo(this.point.at);
+        this.add('ROLLBACK TO', null, `Undo only the steps after ${this.point.label}`, `ROLLBACK TO SAVEPOINT ${this.point.label}`);
+      },
+    };
+
+    t.add('BEGIN', null, 'Start: nothing is permanent until COMMIT', 'START TRANSACTION');
+    let value;
+    let error = null;
+    try { value = work(t); } catch (err) { error = err; }
+    const reason = error ? error.message : t.cancelReason;
+    if (reason) {
+      Object.assign(MOCK, JSON.parse(copy));
+      t.undo(0);
+      t.add('ROLLBACK', null, 'Every change was undone', 'ROLLBACK');
+    } else {
+      t.add('COMMIT', null, 'All steps saved permanently', 'COMMIT');
+    }
+
+    const user = MOCK.users.find(u => u.user_id === t.userId);
+    const txn_id = (MOCK.transactions.at(-1)?.txn_id ?? 0) + 1;
+    MOCK.transactions.push({
+      txn_id, txn_name: name, status: reason ? 'ROLLED BACK' : 'COMMITTED',
+      user_name: user?.full_name ?? 'Visitor', user_role: user?.role ?? null,
+      started_at: new Date().toISOString(), duration_ms: Math.round((performance.now() - clock) * 10) / 10,
+      error_message: reason, steps: t.steps,
+    });
+    MOCK.transactions = MOCK.transactions.slice(-200);
+    this.save();
+    if (error) throw error;
+    return { value, txn_id };
+  },
+
+  // ------------------------------------------------------------- constraints
+
+  // CHECK, UNIQUE and BEFORE-trigger rules of the database.
+  validate(resource, row) {
+    const key = ID_KEYS[resource];
+    const taken = test => MOCK[resource].some(r => r[key] != row[key] && test(r));
+    const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+    const fail = message => { throw new Error(message); };
+    const rules = {
+      users() {
+        if (taken(r => same(r.email, row.email))) fail(`A record with this value already exists: ${row.email}`);
+        if ((row.role === 'Customer') !== Boolean(row.client_id)) fail('A Customer account must be linked to a client');
+      },
+      clients() {
+        if (taken(r => same(r.company_name, row.company_name))) fail(`A record with this value already exists: ${row.company_name}`);
+      },
+      campaigns() {
+        if (Number(row.budget) < 0) fail('Budget cannot be negative');
+        if (row.end_date && row.end_date < row.start_date) fail('End date cannot be before the start date');
+      },
+      ad_spend() {
+        if (taken(r => r.campaign_id == row.campaign_id && r.spend_date === row.spend_date)) fail('This campaign already has a spend record for that date');
+        if (Number(row.amount) < 0) fail('Amount cannot be negative');
+        if (Number(row.clicks || 0) > Number(row.impressions || 0)) fail('Clicks cannot be negative or more than impressions');
+      },
+      leads() {
+        if (!row.email && !row.phone) fail('Enter at least an email or a phone number for the lead');
+      },
+      sales() {
+        if (taken(r => r.lead_id == row.lead_id)) fail('This lead already has a sale');
+        if (!(Number(row.sale_amount) > 0)) fail('Sale amount must be more than 0');
+        if (!row.sale_id && Mock.find('leads', row.lead_id)?.status === 'Lost') fail('Cannot record a sale for a lost lead');
+      },
+      invoices() {
+        if (!(Number(row.total_amount) > 0)) fail('Invoice total must be more than 0');
+        if (row.due_date < row.issue_date) fail('Due date cannot be before the issue date');
+        if (row.invoice_id && Mock.paid(row.invoice_id) > Number(row.total_amount)) fail('Invoice total cannot be less than the amount already paid');
+      },
+      payments() {
+        if (!(Number(row.amount) > 0)) fail('Payment amount must be more than 0');
+        const invoice = Mock.find('invoices', row.invoice_id) || fail('Invoice not found');
+        if (Mock.paid(row.invoice_id, row.payment_id) + Number(row.amount) > Number(invoice.total_amount)) {
+          fail('Payment exceeds the remaining invoice balance');
+        }
+      },
+    };
+    rules[resource]?.();
+    MOCK_FOREIGN_KEYS.forEach(([child, column, parent]) => {
+      if (child === resource && row[column] && !this.find(parent, row[column])) fail('The selected related record does not exist');
+    });
+  },
+
+  insertRow(resource, record) {
+    const key = ID_KEYS[resource];
+    const row = { ...record };
+    Object.keys(row).forEach(k => { if (row[k] === '') row[k] = null; });
+    this.validate(resource, row);
+    row[key] = Math.max(0, ...MOCK[resource].map(r => r[key])) + 1;
+    MOCK[resource].push(row);
+    if (resource === 'invoices') this.refreshStatus(row.invoice_id);
+    return row;
+  },
+
+  deleteRow(resource, id) {
+    for (const [child, column, parent, rule] of MOCK_FOREIGN_KEYS) {
+      if (parent !== resource) continue;
+      const used = MOCK[child].filter(r => r[column] == id);
+      if (used.length && rule === 'RESTRICT') throw new Error('This record is used by other records, so it cannot be deleted');
+      MOCK[child] = MOCK[child].filter(r => r[column] != id);
+    }
+    MOCK[resource] = MOCK[resource].filter(r => r[ID_KEYS[resource]] != id);
+  },
+
+  // ---------------------------------------------------------------- triggers
+
+  refreshStatus(invoiceId) {
+    const inv = this.find('invoices', invoiceId);
+    const paid = this.paid(invoiceId);
+    inv.status = paid >= Number(inv.total_amount) ? 'Paid' : paid > 0 ? 'Partial' : inv.due_date < this.today() ? 'Overdue' : 'Unpaid';
+    return inv.status;
+  },
+
+  noteStatus(t, trigger, invoiceId, before) {
+    const after = this.refreshStatus(invoiceId);
+    t.add('TRIGGER', 'invoice', `${trigger}: ${this.invoiceNo(invoiceId)} status ${before !== after ? `${before} → ${after}` : `stays ${after}`}`);
+    return after;
+  },
+
+  logLeadStatus(leadId, oldStatus, newStatus) {
+    MOCK.lead_status_log.push({ lead_id: Number(leadId), old_status: oldStatus, new_status: newStatus });
+  },
+
+  // --------------------------------------------------------------- API calls
+
+  lockInvoice(t, invoiceId, clientId) {
+    return t.run('LOCK', 'invoice',
+      `SELECT invoice_id, status FROM invoice WHERE invoice_id = %s${clientId ? ' AND client_id = %s' : ''} FOR UPDATE`,
+      'Lock the invoice row', () => {
+        const inv = this.find('invoices', invoiceId);
+        if (!inv || (clientId && inv.client_id != clientId)) throw new Error('Invoice not found');
+        return inv;
+      });
+  },
+
+  insertPayment(t, record) {
+    const before = this.find('invoices', record.invoice_id).status;
+    const row = t.run('INSERT', 'payment',
+      'INSERT INTO payment (invoice_id, payment_date, amount, payment_method) VALUES (%s, %s, %s, %s)',
+      `Payment of Rs ${record.amount} for ${this.invoiceNo(record.invoice_id)}`,
+      () => this.insertRow('payments', record));
+    this.noteStatus(t, 'trg_payment_after_insert', record.invoice_id, before);
+    return row;
+  },
+
+  create(resource, record) {
+    const [table, label] = MOCK_TABLES[resource];
+    record = this.cleanUser(resource, record);
+    if (resource === 'payments') {
+      return this.transaction('Record payment', t => {
+        this.lockInvoice(t, record.invoice_id);
+        return this.insertPayment(t, record);
+      }).value;
+    }
+    const columns = Object.keys(record).filter(k => k !== 'demo_hash');
+    return this.transaction(`Add ${label}`, t => {
+      let lead;
+      if (resource === 'sales') {
+        lead = t.run('LOCK', 'lead', 'SELECT status FROM `lead` WHERE lead_id = %s FOR UPDATE', 'Lock the lead that bought',
+          () => this.find('leads', record.lead_id));
+      }
+      const row = t.run('INSERT', table, `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '%s').join(', ')})`,
+        `New ${label}`, () => this.insertRow(resource, record));
+      if (lead && lead.status !== 'Converted') {
+        t.add('TRIGGER', 'lead', `trg_sale_converts_lead: lead status ${lead.status} → Converted`);
+        t.add('TRIGGER', 'lead_status_log', 'trg_lead_status_log: status change written to the history');
+        this.logLeadStatus(lead.lead_id, lead.status, 'Converted');
+        lead.status = 'Converted';
+      }
+      return row;
+    }).value;
+  },
+
+  lockRow(t, resource, id) {
+    const [table, label] = MOCK_TABLES[resource];
+    return t.run('LOCK', table, `SELECT * FROM ${table} WHERE ${ID_KEYS[resource]} = %s FOR UPDATE`, `Lock ${label} #${id}`, () => {
+      const row = this.find(resource, id);
+      if (!row) throw new Error('Record not found');
+      return row;
+    });
+  },
+
+  update(resource, id, record) {
+    const [table, label] = MOCK_TABLES[resource];
+    record = this.cleanUser(resource, record);
+    if (resource === 'users' && id == Session.get()?.user_id && record.role && record.role !== 'Admin') {
+      throw new Error('You cannot change your own role');
+    }
+    return this.transaction(`Edit ${label}`, t => {
+      const row = this.lockRow(t, resource, id);
+      const old = { ...row };
+      const invoiceIds = resource === 'payments' ? [...new Set([Number(old.invoice_id), Number(record.invoice_id ?? old.invoice_id)])] : [];
+      const before = invoiceIds.map(i => this.lockInvoice(t, i).status);
+      const columns = Object.keys(record).filter(k => k !== 'demo_hash');
+      t.run('UPDATE', table, `UPDATE ${table} SET ${columns.map(c => `${c} = %s`).join(', ')} WHERE ${ID_KEYS[resource]} = %s`,
+        `Change ${label} #${id}`, () => {
+          const next = { ...row, ...record };
+          Object.keys(next).forEach(k => { if (next[k] === '') next[k] = null; });
+          this.validate(resource, next);
+          Object.assign(row, next);
+        });
+      invoiceIds.forEach((i, n) => this.noteStatus(t, 'trg_payment_after_update', i, before[n]));
+      if (resource === 'invoices') this.noteStatus(t, 'trg_invoice_before_update', id, old.status);
+      if (resource === 'leads' && row.status !== old.status) {
+        this.logLeadStatus(id, old.status, row.status);
+        t.add('TRIGGER', 'lead_status_log', `trg_lead_status_log: ${old.status} → ${row.status} written to the history`);
+      }
+      return row;
+    }).value;
+  },
+
+  remove(resource, id) {
+    const [table, label] = MOCK_TABLES[resource];
+    if (resource === 'users' && id == Session.get()?.user_id) throw new Error('You cannot delete your own account');
+    this.transaction(`Delete ${label}`, t => {
+      const row = this.lockRow(t, resource, id);
+      const before = resource === 'payments' ? this.lockInvoice(t, row.invoice_id).status : null;
+      t.run('DELETE', table, `DELETE FROM ${table} WHERE ${ID_KEYS[resource]} = %s`, `Remove ${label} #${id}`, () => this.deleteRow(resource, id));
+      if (before) this.noteStatus(t, 'trg_payment_after_delete', row.invoice_id, before);
+    });
+    return { ok: true };
+  },
+
+  // Only customer accounts belong to a client. Passwords are stored as a hash (see withHash).
+  cleanUser(resource, record) {
+    if (resource !== 'users') return record;
+    const { password, ...rest } = record;
+    if (rest.role && rest.role !== 'Customer') rest.client_id = null;
+    return rest;
+  },
+
+  // ---------------------------------------------------------------- accounts
+
+  async hash(text) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+  },
+
+  async withHash(resource, record) {
+    if (resource !== 'users' || !record.password) return record;
+    if (record.password.length < 8) throw new Error('Password must be at least 8 characters');
+    return { ...record, demo_hash: await this.hash(record.password) };
+  },
+
+  publicUser(u) {
+    return { user_id: u.user_id, full_name: u.full_name, email: u.email, role: u.role, client_id: u.client_id ?? null };
+  },
+
+  async login(email, password) {
+    this.reload();
+    const user = MOCK.users.find(u => u.email === String(email).trim().toLowerCase());
+    // Seeded users (04_seed.sql) use password123; accounts made in demo mode use their own password.
+    const ok = user && (user.demo_hash ? user.demo_hash === await this.hash(password) : password === 'password123');
+    if (!ok) throw Object.assign(new Error('Invalid email or password'), { status: 401 });
+    return { user: this.publicUser(user) };
+  },
+
+  async signup(form) {
+    const full_name = String(form.full_name).trim();
+    const company = String(form.company_name).trim();
+    const email = String(form.email).trim().toLowerCase();
+    if (!full_name || !company || !email || !form.password) throw new Error('Name, company, email and password are required');
+    if (form.password.length < 8) throw new Error('Password must be at least 8 characters');
+    const demo_hash = await this.hash(form.password);
+    const { value } = this.transaction('Customer sign-up', t => {
+      t.add('CHECK', 'client', 'Is the company already registered?', 'SELECT client_id FROM client WHERE company_name = %s');
+      if (MOCK.clients.some(c => c.company_name.toLowerCase() === company.toLowerCase())) {
+        throw new Error('This company is already registered. Ask the agency to add your account.');
+      }
+      t.add('CHECK', 'agency_user', 'Is the email already used?', 'SELECT user_id FROM agency_user WHERE email = %s');
+      if (MOCK.users.some(u => u.email === email)) throw new Error('An account with this email already exists');
+      const client = t.run('INSERT', 'client', 'INSERT INTO client (company_name, contact_person, email) VALUES (%s, %s, %s)', 'New company',
+        () => this.insertRow('clients', { company_name: company, contact_person: full_name, email, phone: null, industry: null, status: 'Active' }));
+      const user = t.run('INSERT', 'agency_user',
+        "INSERT INTO agency_user (full_name, email, password_hash, role, client_id) VALUES (%s, %s, %s, 'Customer', %s)",
+        'New customer account for that company',
+        () => this.insertRow('users', { full_name, email, role: 'Customer', client_id: client.client_id, demo_hash }));
+      t.userId = user.user_id;
+      return user;
+    });
+    return { user: this.publicUser(value) };
+  },
+
+  // ------------------------------------------------------ customer dashboard
+
+  customerDashboard() {
+    const id = Session.get().client_id;
+    const company = this.find('clients', id);
+    if (!company) throw new Error('This account is not linked to a company');
+    const campaigns = this.campaignPerformance().filter(c => c.client_id == id);
+    const invoices = MOCK.invoices.filter(i => i.client_id == id).map(i => {
+      const amount_paid = this.paid(i.invoice_id);
+      return { ...i, amount_paid, balance: i.total_amount - amount_paid };
+    }).reverse();
+    return {
+      company, campaigns, invoices,
+      summary: {
+        total_campaigns: campaigns.length, total_spend: this.sum(campaigns, 'total_spend'),
+        total_leads: this.sum(campaigns, 'total_leads'), total_revenue: this.sum(campaigns, 'total_revenue'),
+        outstanding: this.sum(invoices, 'balance'),
+      },
+      payments: MOCK.payments.filter(p => invoices.some(i => i.invoice_id == p.invoice_id)).reverse(),
+      deliverables: MOCK.deliverables
+        .map(d => ({ ...d, campaign_name: campaigns.find(c => c.campaign_id == d.campaign_id)?.campaign_name }))
+        .filter(d => d.campaign_name),
+    };
+  },
+
+  customerPay({ invoice_id, amount, payment_method }) {
+    return this.transaction('Customer pays invoice', t => {
+      this.lockInvoice(t, invoice_id, Session.get().client_id);
+      const row = this.insertPayment(t, { invoice_id: Number(invoice_id), payment_date: this.today(), amount, payment_method });
+      return { payment_id: row.payment_id, invoice_status: this.find('invoices', invoice_id).status };
+    }).value;
+  },
+
+  // ----------------------------------------------------- transaction monitor
+
+  transactionList() {
+    const all = MOCK.transactions;
+    return {
+      summary: {
+        total: all.length,
+        committed: all.filter(t => t.status === 'COMMITTED').length,
+        rolled_back: all.filter(t => t.status === 'ROLLED BACK').length,
+        avg_ms: all.length ? this.sum(all, 'duration_ms') / all.length : 0,
+      },
+      items: all.slice(-40).reverse(),
+    };
+  },
+
+  runDemo(kind) {
+    this.reload();
+    const names = {
+      commit: 'Demo: COMMIT', rollback: 'Demo: ROLLBACK', savepoint: 'Demo: SAVEPOINT', error: 'Demo: error → automatic ROLLBACK',
+    };
+    const counts = () => ({ invoices: MOCK.invoices.length, payments: MOCK.payments.length });
+    const before = counts();
+    const today = this.today();
+    let invoice;
+    const pay = (t, amount) => this.insertPayment(t, { invoice_id: invoice.invoice_id, payment_date: today, amount, payment_method: 'Cash' });
+    try {
+      this.transaction(names[kind], t => {
+        const client = t.run('CHECK', 'client', 'SELECT MIN(client_id) AS id FROM client', 'Pick a client', () => MOCK.clients[0]);
+        if (!client) throw new Error('Add a client first');
+        invoice = t.run('INSERT', 'invoice',
+          'INSERT INTO invoice (client_id, issue_date, due_date, total_amount) VALUES (%s, %s, %s, %s)', 'New demo invoice of Rs 1000',
+          () => this.insertRow('invoices', { client_id: client.client_id, issue_date: today, due_date: '2999-12-31', total_amount: 1000 }));
+        if (kind === 'commit') pay(t, 400);
+        if (kind === 'rollback') { pay(t, 1000); t.cancelReason = 'Cancelled on purpose'; }
+        if (kind === 'savepoint') { pay(t, 400); t.savepoint('after_first_payment'); pay(t, 300); t.rollbackToSavepoint(); }
+        if (kind === 'error') pay(t, 5000);
+      });
+    } catch (err) {
+      if (kind !== 'error' || !invoice) throw err;
+    }
+    const txn_id = MOCK.transactions.at(-1).txn_id;
+    const after = counts();
+    if (kind === 'commit' || kind === 'savepoint') {
+      this.transaction('Demo clean-up', t => t.run('DELETE', 'invoice', 'DELETE FROM invoice WHERE invoice_id = %s',
+        `Remove demo ${this.invoiceNo(invoice.invoice_id)}; its payments go with it (CASCADE)`,
+        () => this.deleteRow('invoices', invoice.invoice_id)));
+    }
+    return { txn_id, before, after };
+  },
+
+  devOverview() {
+    const tables = Object.entries(MOCK_TABLES).map(([resource, [table_name]]) => ({ table_name, row_count: MOCK[resource].length }));
+    tables.push(
+      { table_name: 'lead_status_log', row_count: MOCK.lead_status_log.length },
+      { table_name: 'transaction_log', row_count: MOCK.transactions.length },
+      { table_name: 'transaction_step', row_count: MOCK.transactions.reduce((s, t) => s + t.steps.length, 0) });
+    return {
+      server: { version: 'Simulated', db_name: 'adledger_db', isolation: 'REPEATABLE-READ', ping_ms: null },
+      tables: tables.sort((a, b) => a.table_name.localeCompare(b.table_name)), objects: MOCK_DB_OBJECTS, routes: MOCK_ROUTES,
+    };
+  },
+
+  // ----------------------------------------------------------------- reports
+
+  // Mirrors the vw_campaign_performance view.
+  campaignPerformance() {
+    return MOCK.campaigns.map(c => {
+      const client = this.find('clients', c.client_id);
+      const spend = this.sum(MOCK.ad_spend.filter(s => s.campaign_id == c.campaign_id), 'amount');
+      const leads = MOCK.leads.filter(l => l.campaign_id == c.campaign_id);
+      const sales = MOCK.sales.filter(s => leads.some(l => l.lead_id == s.lead_id));
+      const revenue = this.sum(sales, 'sale_amount');
+      const customers = new Set(sales.map(s => s.lead_id)).size;
+      return {
+        campaign_id: c.campaign_id, client_id: c.client_id, campaign_name: c.campaign_name,
+        company_name: client ? client.company_name : '-', platform: c.platform, status: c.status, budget: c.budget,
+        total_spend: spend, total_leads: leads.length, total_customers: customers, total_revenue: revenue,
+        cost_per_lead: leads.length ? spend / leads.length : 0,
+        cost_per_customer: customers ? spend / customers : 0,
+        conversion_rate: leads.length ? (customers / leads.length) * 100 : 0,
+        roas: spend ? revenue / spend : 0,
+      };
+    });
+  },
+
+  outstandingInvoices() {
+    return MOCK.invoices.map(i => {
+      const amount_paid = this.paid(i.invoice_id);
+      const days = Math.round((new Date(this.today()) - new Date(i.due_date)) / 86400000);
+      return {
+        ...i, company_name: this.find('clients', i.client_id)?.company_name || '-',
+        amount_paid, balance: i.total_amount - amount_paid, days_past_due: Math.max(days, 0),
+      };
+    }).filter(i => i.balance > 0);
+  },
+
+  report(name) {
+    const perf = this.campaignPerformance();
+    const open = this.outstandingInvoices();
+    if (name === 'campaign-performance') return perf;
+    if (name === 'outstanding-invoices') return open;
+    if (name === 'client-summary') {
+      return MOCK.clients.map(c => {
+        const mine = perf.filter(p => p.client_id == c.client_id);
+        return {
+          client_id: c.client_id, company_name: c.company_name, status: c.status, total_campaigns: mine.length,
+          total_spend: this.sum(mine, 'total_spend'), total_leads: this.sum(mine, 'total_leads'),
+          total_revenue: this.sum(mine, 'total_revenue'),
+          outstanding: this.sum(open.filter(i => i.client_id == c.client_id), 'balance'),
+        };
+      });
+    }
+    const count = (rows, key) => rows.reduce((all, r) => ({ ...all, [r[key]]: (all[r[key]] || 0) + 1 }), {});
+    const leads = count(MOCK.leads, 'status');
+    const summary = {
+      active_clients: MOCK.clients.filter(c => c.status === 'Active').length,
+      active_campaigns: MOCK.campaigns.filter(c => c.status === 'Active').length,
+      total_spend: this.sum(perf, 'total_spend'),
+      total_leads: this.sum(perf, 'total_leads'),
+      total_customers: this.sum(perf, 'total_customers'),
+      total_revenue: this.sum(perf, 'total_revenue'),
+      outstanding: this.sum(open, 'balance'),
+      pending_deliverables: MOCK.deliverables.filter(d => d.status !== 'Done').length,
+      top_campaigns: [...perf].sort((a, b) => b.total_revenue - a.total_revenue).slice(0, 5),
+      leads_by_status: ['New', 'Contacted', 'Converted', 'Lost'].map(status => ({ status, count: leads[status] || 0 })),
+      overdue_invoices: open.filter(i => i.days_past_due > 0).sort((a, b) => b.days_past_due - a.days_past_due).slice(0, 5),
+    };
+    if (Session.get()?.role === 'Admin') {
+      summary.accounts_by_role = Object.entries(count(MOCK.users, 'role')).map(([role, n]) => ({ role, count: n }));
+      summary.recent_transactions = MOCK.transactions.slice(-6).reverse();
+    }
+    return summary;
+  },
+};

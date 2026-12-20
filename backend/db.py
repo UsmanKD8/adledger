@@ -1,9 +1,13 @@
 """MySQL connection handling: one connection per request, closed on teardown."""
 import os
 import tempfile
+import time
 
 import pymysql
 from flask import current_app, g
+
+# cannot connect, connection lost while connecting, too many connections (server / user)
+RETRY_CODES = (2003, 2013, 1040, 1203, 1226)
 
 
 def ssl_options(cfg):
@@ -19,20 +23,34 @@ def ssl_options(cfg):
     return {"ssl": {"check_hostname": False}}
 
 
+def connect(cfg):
+    """
+    Opens a connection. Small hosted plans pause an idle database and allow few
+    connections at a time, so a failed attempt is repeated before giving up.
+    """
+    for attempt in range(3):
+        try:
+            return pymysql.connect(
+                host=cfg["DB_HOST"],
+                port=cfg["DB_PORT"],
+                user=cfg["DB_USER"],
+                password=cfg["DB_PASSWORD"],
+                database=cfg["DB_NAME"],
+                cursorclass=pymysql.cursors.DictCursor,
+                autocommit=False,
+                charset="utf8mb4",
+                connect_timeout=5,
+                **ssl_options(cfg),
+            )
+        except pymysql.OperationalError as e:
+            if attempt == 2 or e.args[0] not in RETRY_CODES:
+                raise
+            time.sleep(0.5)
+
+
 def get_db():
     if "db" not in g:
-        cfg = current_app.config
-        g.db = pymysql.connect(
-            host=cfg["DB_HOST"],
-            port=cfg["DB_PORT"],
-            user=cfg["DB_USER"],
-            password=cfg["DB_PASSWORD"],
-            database=cfg["DB_NAME"],
-            cursorclass=pymysql.cursors.DictCursor,
-            autocommit=False,
-            charset="utf8mb4",
-            **ssl_options(cfg),
-        )
+        g.db = connect(current_app.config)
     return g.db
 
 
@@ -47,17 +65,3 @@ def query(sql, params=None, one=False):
     with get_db().cursor() as cur:
         cur.execute(sql, params)
         return cur.fetchone() if one else cur.fetchall()
-
-
-def execute(sql, params=None):
-    """Run one INSERT/UPDATE/DELETE inside a transaction; returns lastrowid."""
-    db = get_db()
-    try:
-        with db.cursor() as cur:
-            cur.execute(sql, params)
-            last_id = cur.lastrowid
-        db.commit()
-        return last_id
-    except Exception:
-        db.rollback()
-        raise

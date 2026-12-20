@@ -5,54 +5,64 @@ MySQL table, primary key and the columns the API may write.
 
 RESOURCES = {
     "users": {
+        "label": "user account",
         "table": "agency_user",
         "pk": "user_id",
-        "columns": ["full_name", "email", "role"],
-        "select": "user_id, full_name, email, role, created_at",  # never expose password_hash
+        "columns": ["full_name", "email", "role", "client_id"],
+        "select": "user_id, full_name, email, role, client_id, created_at",  # never expose password_hash
         "write_roles": ["Admin"],
     },
     "clients": {
+        "label": "client",
         "table": "client",
         "pk": "client_id",
         "columns": ["company_name", "contact_person", "email", "phone", "industry", "status"],
     },
     "campaigns": {
+        "label": "campaign",
         "table": "campaign",
         "pk": "campaign_id",
         "columns": ["client_id", "campaign_name", "platform", "objective",
                     "start_date", "end_date", "budget", "status"],
     },
     "ad_spend": {
+        "label": "ad spend record",
         "table": "ad_spend",
         "pk": "spend_id",
         "columns": ["campaign_id", "spend_date", "amount", "impressions", "clicks"],
     },
     "leads": {
+        "label": "lead",
         "table": "`lead`",  # LEAD is a reserved word in MySQL 8
         "pk": "lead_id",
         "columns": ["campaign_id", "lead_name", "email", "phone", "source", "lead_date", "status"],
     },
     "followups": {
+        "label": "follow-up",
         "table": "lead_followup",
         "pk": "followup_id",
         "columns": ["lead_id", "user_id", "followup_date", "method", "notes", "outcome"],
     },
     "sales": {
+        "label": "sale",
         "table": "sale",
         "pk": "sale_id",
         "columns": ["lead_id", "sale_date", "sale_amount", "product_service"],
     },
     "invoices": {
+        "label": "invoice",
         "table": "invoice",
         "pk": "invoice_id",
         "columns": ["client_id", "issue_date", "due_date", "total_amount"],  # status is set by triggers
     },
     "payments": {
+        "label": "payment",
         "table": "payment",
         "pk": "payment_id",
         "columns": ["invoice_id", "payment_date", "amount", "payment_method"],
     },
     "deliverables": {
+        "label": "deliverable",
         "table": "deliverable",
         "pk": "deliverable_id",
         "columns": ["campaign_id", "user_id", "title", "due_date", "status"],

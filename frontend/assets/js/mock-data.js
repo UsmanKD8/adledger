@@ -3,9 +3,11 @@
 // mode are kept in this browser's localStorage, so they survive page changes.
 const MOCK = {
   users: [
-    { user_id: 1, full_name: 'Admin User', email: 'admin@adledger.test', role: 'Admin' },
-    { user_id: 2, full_name: 'Account Manager', email: 'manager@adledger.test', role: 'Manager' },
-    { user_id: 3, full_name: 'Sales Rep', email: 'sales@adledger.test', role: 'Sales' },
+    { user_id: 1, full_name: 'Admin User', email: 'admin@adledger.test', role: 'Admin', client_id: null },
+    { user_id: 2, full_name: 'Account Manager', email: 'manager@adledger.test', role: 'Manager', client_id: null },
+    { user_id: 3, full_name: 'Sales Rep', email: 'sales@adledger.test', role: 'Sales', client_id: null },
+    { user_id: 4, full_name: 'Dev User', email: 'dev@adledger.test', role: 'Developer', client_id: null },
+    { user_id: 5, full_name: 'Sara Khan', email: 'customer@adledger.test', role: 'Customer', client_id: 1 },
   ],
   clients: [
     { client_id: 1, company_name: 'Bloom Cosmetics', contact_person: 'Sara Khan', email: 'sara@bloom.test', phone: '0300-1111111', industry: 'Beauty', status: 'Active' },
@@ -71,9 +73,57 @@ const MOCK = {
     { deliverable_id: 3, campaign_id: 4, user_id: 1, title: 'Retargeting audience setup', due_date: '2026-08-30', status: 'In Progress' },
     { deliverable_id: 4, campaign_id: 5, user_id: 2, title: 'Reel video (30s)', due_date: '2026-10-25', status: 'Pending' },
   ],
+  lead_status_log: [1, 3, 4, 7, 8].map(lead_id => ({ lead_id, old_status: 'Contacted', new_status: 'Converted' })),
+  transactions: [], // filled while the demo is used, see Mock.transaction()
 };
 
+// What the developer dashboard lists in demo mode (copied from sp_db_objects and Flask's route list).
+const MOCK_DB_OBJECTS = [
+  { object_type: 'Procedure', object_name: 'sp_db_objects', on_table: null },
+  { object_type: 'Procedure', object_name: 'sp_refresh_invoice_status', on_table: null },
+  { object_type: 'Trigger', object_name: 'trg_invoice_before_insert', on_table: 'invoice' },
+  { object_type: 'Trigger', object_name: 'trg_invoice_before_update', on_table: 'invoice' },
+  { object_type: 'Trigger', object_name: 'trg_lead_status_log', on_table: 'lead' },
+  { object_type: 'Trigger', object_name: 'trg_payment_after_delete', on_table: 'payment' },
+  { object_type: 'Trigger', object_name: 'trg_payment_after_insert', on_table: 'payment' },
+  { object_type: 'Trigger', object_name: 'trg_payment_after_update', on_table: 'payment' },
+  { object_type: 'Trigger', object_name: 'trg_payment_before_insert', on_table: 'payment' },
+  { object_type: 'Trigger', object_name: 'trg_payment_before_update', on_table: 'payment' },
+  { object_type: 'Trigger', object_name: 'trg_sale_converts_lead', on_table: 'sale' },
+  { object_type: 'Trigger', object_name: 'trg_sale_lead_check', on_table: 'sale' },
+  { object_type: 'View', object_name: 'vw_campaign_performance', on_table: null },
+  { object_type: 'View', object_name: 'vw_client_summary', on_table: null },
+  { object_type: 'View', object_name: 'vw_dashboard_summary', on_table: null },
+  { object_type: 'View', object_name: 'vw_invoice_balance', on_table: null },
+  { object_type: 'View', object_name: 'vw_leads_by_status', on_table: null },
+  { object_type: 'View', object_name: 'vw_outstanding_invoices', on_table: null },
+  { object_type: 'View', object_name: 'vw_transaction_monitor', on_table: null },
+];
+const MOCK_ROUTES = [
+  { method: 'GET', path: '/api/<resource>' },
+  { method: 'POST', path: '/api/<resource>' },
+  { method: 'DELETE', path: '/api/<resource>/<int:row_id>' },
+  { method: 'GET', path: '/api/<resource>/<int:row_id>' },
+  { method: 'PUT', path: '/api/<resource>/<int:row_id>' },
+  { method: 'POST', path: '/api/auth/login' },
+  { method: 'POST', path: '/api/auth/logout' },
+  { method: 'GET', path: '/api/auth/me' },
+  { method: 'POST', path: '/api/auth/signup' },
+  { method: 'GET', path: '/api/customer/dashboard' },
+  { method: 'POST', path: '/api/customer/payments' },
+  { method: 'GET', path: '/api/dev/overview' },
+  { method: 'GET', path: '/api/health' },
+  { method: 'GET', path: '/api/reports/campaign-performance' },
+  { method: 'GET', path: '/api/reports/client-summary' },
+  { method: 'GET', path: '/api/reports/dashboard' },
+  { method: 'GET', path: '/api/reports/outstanding-invoices' },
+  { method: 'GET', path: '/api/transactions' },
+  { method: 'POST', path: '/api/transactions/demo/<kind>' },
+];
+
+const MOCK_KEY = 'adledger_mock_v2';
 try {
-  const saved = JSON.parse(localStorage.getItem('adledger_mock'));
+  localStorage.removeItem('adledger_mock'); // data saved by an older version
+  const saved = JSON.parse(localStorage.getItem(MOCK_KEY));
   if (saved) Object.assign(MOCK, saved);
 } catch { /* keep the sample data */ }

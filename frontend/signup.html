@@ -15,18 +15,20 @@
       <h1 class="auth-title">Create an account</h1>
       <form id="signupForm">
         <label class="field"><span>Full name</span><input name="full_name" maxlength="100" autocomplete="name" required></label>
+        <label class="field"><span>Company</span><input name="company_name" maxlength="120" autocomplete="organization" required></label>
         <label class="field"><span>Email</span><input name="email" type="email" maxlength="120" autocomplete="email" required></label>
         <label class="field"><span>Password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required><small>At least 8 characters</small></label>
         <label class="field"><span>Confirm password</span><input name="confirm" type="password" minlength="8" autocomplete="new-password" required></label>
         <button class="btn btn-primary" type="submit">Create account</button>
       </form>
       <p class="auth-switch">Already have an account? <a href="index.html">Sign in</a></p>
-      <p class="muted auth-note">New accounts get the Sales role. An Admin can change it on the Agency Users page.</p>
+      <p class="muted auth-note">This creates a customer account for your company. Agency staff accounts are added by an Admin.</p>
     </div>
   </div>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/mock-data.js"></script>
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/mock-api.js"></script>
   <script src="assets/js/ui.js"></script>
   <script src="assets/js/layout.js"></script>
   <script src="assets/js/pages/signup.js"></script>

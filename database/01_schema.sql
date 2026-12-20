@@ -11,18 +11,6 @@ CREATE DATABASE adledger_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE adledger_db;
 
 -- ---------------------------------------------------------------------
--- Agency_User : staff who log in to the system
--- ---------------------------------------------------------------------
-CREATE TABLE agency_user (
-    user_id        INT AUTO_INCREMENT PRIMARY KEY,
-    full_name      VARCHAR(100) NOT NULL,
-    email          VARCHAR(120) NOT NULL UNIQUE,
-    password_hash  VARCHAR(255) NOT NULL,
-    role           ENUM('Admin', 'Manager', 'Sales') NOT NULL DEFAULT 'Sales',
-    created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE = InnoDB;
-
--- ---------------------------------------------------------------------
 -- Client : companies the agency works for
 -- ---------------------------------------------------------------------
 CREATE TABLE client (
@@ -33,6 +21,25 @@ CREATE TABLE client (
     phone           VARCHAR(20),
     industry        VARCHAR(60),
     status          ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active'
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Agency_User : everyone who can log in. Staff roles are Admin, Manager
+-- and Sales; Developer sees only the technical pages; a Customer account
+-- belongs to one client and sees only that client's data.
+-- (RESTRICT on the FK: MySQL does not allow CASCADE on a CHECK column.)
+-- ---------------------------------------------------------------------
+CREATE TABLE agency_user (
+    user_id        INT AUTO_INCREMENT PRIMARY KEY,
+    full_name      VARCHAR(100) NOT NULL,
+    email          VARCHAR(120) NOT NULL UNIQUE,
+    password_hash  VARCHAR(255) NOT NULL,
+    role           ENUM('Admin', 'Manager', 'Sales', 'Developer', 'Customer') NOT NULL DEFAULT 'Sales',
+    client_id      INT,
+    created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_user_client FOREIGN KEY (client_id)
+        REFERENCES client (client_id) ON UPDATE RESTRICT ON DELETE RESTRICT,
+    CONSTRAINT chk_user_customer CHECK ((role = 'Customer') = (client_id IS NOT NULL))
 ) ENGINE = InnoDB;
 
 -- ---------------------------------------------------------------------
@@ -176,6 +183,38 @@ CREATE TABLE lead_status_log (
     changed_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_log_lead FOREIGN KEY (lead_id)
         REFERENCES `lead` (lead_id) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Transaction_Log : one row per database transaction the app ran.
+-- Written after COMMIT / ROLLBACK, so failed transactions are kept too.
+-- ---------------------------------------------------------------------
+CREATE TABLE transaction_log (
+    txn_id         INT AUTO_INCREMENT PRIMARY KEY,
+    txn_name       VARCHAR(120) NOT NULL,
+    user_id        INT,
+    status         ENUM('COMMITTED', 'ROLLED BACK') NOT NULL,
+    started_at     DATETIME(3) NOT NULL,          -- UTC
+    duration_ms    DECIMAL(10, 1) NOT NULL DEFAULT 0,
+    error_message  VARCHAR(255),
+    CONSTRAINT fk_txn_user FOREIGN KEY (user_id)
+        REFERENCES agency_user (user_id) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Transaction_Step : what each transaction did, in order
+-- ---------------------------------------------------------------------
+CREATE TABLE transaction_step (
+    txn_id      INT NOT NULL,
+    step_no     INT NOT NULL,
+    action      VARCHAR(20) NOT NULL,             -- BEGIN, LOCK, INSERT, TRIGGER, COMMIT ...
+    table_name  VARCHAR(40),
+    detail      VARCHAR(255) NOT NULL,
+    sql_text    TEXT,                             -- with %s instead of the values
+    result      ENUM('OK', 'UNDONE', 'FAILED') NOT NULL DEFAULT 'OK',
+    PRIMARY KEY (txn_id, step_no),
+    CONSTRAINT fk_step_txn FOREIGN KEY (txn_id)
+        REFERENCES transaction_log (txn_id) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
 -- InnoDB already indexes PK, UNIQUE and FK columns.

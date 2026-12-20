@@ -1,4 +1,4 @@
-if (Session.get()) window.location.replace('pages/dashboard.html');
+if (Session.get()) window.location.replace(`pages/${homePage(Session.get())}`);
 
 document.getElementById('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -9,7 +9,7 @@ document.getElementById('loginForm').addEventListener('submit', async e => {
   try {
     const { user } = await API.withDemoFallback(() => API.login(form.get('email'), form.get('password')));
     Session.set(user);
-    window.location.href = 'pages/dashboard.html';
+    window.location.href = `pages/${homePage(user)}`;
   } catch (err) {
     UI.toast(err.message, 'err');
     btn.disabled = false;

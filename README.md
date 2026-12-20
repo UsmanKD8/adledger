@@ -32,14 +32,15 @@ file lists the seed as 02 and the triggers as 04).
 
 | File | What it does |
 |---|---|
-| `01_schema.sql` | Creates `adledger_db`, 11 tables, PK/FK, NOT NULL, UNIQUE, CHECK, DEFAULT |
+| `01_schema.sql` | Creates `adledger_db`, 13 tables, PK/FK, NOT NULL, UNIQUE, CHECK, DEFAULT |
 | `02_triggers.sql` | Invoice auto-status (Paid / Partial / Overdue), overpayment block, lead status log, sale → lead Converted |
-| `03_views.sql` | `vw_campaign_performance`, `vw_dashboard_summary`, `vw_invoice_balance`, `vw_outstanding_invoices`, `vw_client_summary`, `vw_leads_by_status` |
+| `03_views.sql` | `vw_campaign_performance`, `vw_dashboard_summary`, `vw_invoice_balance`, `vw_outstanding_invoices`, `vw_client_summary`, `vw_leads_by_status`, `vw_transaction_monitor` |
 | `04_seed.sql` | Sample data (same as the frontend demo data) |
 | `05_queries.sql` | 10 report queries: JOINs, subqueries, GROUP BY / HAVING, CTE, window functions |
 | `06_transactions.sql` | COMMIT, ROLLBACK, SAVEPOINT and automatic rollback on error |
 | `07_indexes.sql` | Indexes on date and status columns; EXPLAIN results in `explain_results.md` |
 | `erd.png` / `erd.svg` | ER diagram with cardinality |
+| `diagrams/` | Data flow diagrams, levels 0, 1 and 2 (`make_dfd.py` draws them) |
 | `normalization.md` | 1NF → 2NF → 3NF |
 
 From a terminal (or open each file in MySQL Workbench and run it):
@@ -54,7 +55,8 @@ mysql -u root -p < 07_indexes.sql
 ```
 
 Seeded test logins (all use password `password123`):
-`admin@adledger.test` (Admin), `manager@adledger.test` (Manager), `sales@adledger.test` (Sales).
+`admin@adledger.test` (Admin), `manager@adledger.test` (Manager), `sales@adledger.test` (Sales),
+`dev@adledger.test` (Developer), `customer@adledger.test` (Customer).
 
 ## 2. Backend (Flask)
 
@@ -74,12 +76,16 @@ API runs at `http://localhost:5000/api`, and the full app opens at **http://loca
 | `/api/auth/login`, `/api/auth/logout`, `/api/auth/me` | POST, POST, GET |
 | `/api/<resource>` | GET, POST |
 | `/api/<resource>/<id>` | GET, PUT, DELETE |
+| `/api/auth/signup` | POST |
+| `/api/customer/dashboard`, `/api/customer/payments` | GET, POST (Customer) |
+| `/api/transactions`, `/api/transactions/demo/<kind>`, `/api/dev/overview` | GET, POST, GET (Developer, Admin) |
 | `/api/reports/dashboard`, `/campaign-performance`, `/outstanding-invoices`, `/client-summary` | GET |
 
 `<resource>` = `users, clients, campaigns, ad_spend, leads, followups, sales, invoices, payments, deliverables`.
 
-Rules: every route needs login; only Admin can manage users; only Admin/Manager can delete.
-Recording a payment runs as an explicit transaction (`START TRANSACTION … COMMIT/ROLLBACK`).
+Rules: every route needs login; staff routes are closed to Customer and Developer accounts; only Admin can manage users;
+only Admin/Manager can delete. Every change runs as a transaction (`backend/utils/transaction.py`) and its steps are logged
+for the Transaction Monitor page.
 
 ## 3. Frontend
 
@@ -94,8 +100,8 @@ Recording a payment runs as an explicit transaction (`START TRANSACTION … COMM
 |---|---|
 | Frontend | Vercel project `adledger-frontend`, root folder `frontend` – https://adledger-frontend.vercel.app |
 | Backend | Vercel project `adledger-api`, root folder `backend` |
-| Database | Aiven for MySQL, free plan |
+| Database | Filess.io, free MySQL plan (setup steps in [PROJECT_GUIDE.md](PROJECT_GUIDE.md), section 2) |
 
 Both Vercel projects redeploy on every push to `main`. The frontend forwards `/api/*` to the backend (`frontend/vercel.json`).
-The backend reads `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `DB_SSL` from its Vercel environment variables.
-Aiven powers a free database off when it is not used for a long time; power it on again in the Aiven console.
+The backend reads one variable, `DATABASE_URL` (`mysql://user:password@host:port/database`). `database/load_remote.py` loads the tables.
+Without a working database the site runs in demo mode.

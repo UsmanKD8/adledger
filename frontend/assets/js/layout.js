@@ -1,23 +1,37 @@
-// Builds the sidebar + topbar shell shared by every page inside /pages.
+// Builds the sidebar + topbar shell shared by every page inside /pages, and
+// decides which pages each role can open. The server checks the role again.
+const STAFF = ['Admin', 'Manager', 'Sales'];
+const TECHNICAL = ['Admin', 'Developer'];
+
 const NAV = [
-  { section: 'Overview' },
-  { key: 'dashboard', label: 'Dashboard', icon: '▦' },
-  { key: 'reports', label: 'Attribution Reports', icon: '◔' },
-  { section: 'Marketing' },
-  { key: 'clients', label: 'Clients', icon: '◉' },
-  { key: 'campaigns', label: 'Campaigns', icon: '➤' },
-  { key: 'ad-spend', label: 'Ad Spend', icon: '₨' },
-  { key: 'deliverables', label: 'Deliverables', icon: '☑' },
-  { section: 'Sales' },
-  { key: 'leads', label: 'Leads', icon: '☺' },
-  { key: 'followups', label: 'Follow-ups', icon: '☎' },
-  { key: 'sales', label: 'Sales', icon: '$' },
-  { section: 'Billing' },
-  { key: 'invoices', label: 'Invoices', icon: '▤' },
-  { key: 'payments', label: 'Payments', icon: '✓' },
-  { section: 'Admin' },
-  { key: 'users', label: 'Agency Users', icon: '⚙' },
+  { section: 'Overview', roles: [...STAFF, 'Developer', 'Customer'] },
+  { key: 'dashboard', label: 'Dashboard', icon: '▦', roles: STAFF },
+  { key: 'customer-dashboard', label: 'My Dashboard', icon: '▦', roles: ['Customer'] },
+  { key: 'dev-dashboard', label: 'Developer Dashboard', icon: '⌘', roles: TECHNICAL },
+  { key: 'reports', label: 'Attribution Reports', icon: '◔', roles: STAFF },
+  { section: 'Database', roles: TECHNICAL },
+  { key: 'transactions', label: 'Transaction Monitor', icon: '⇄', roles: TECHNICAL, newTab: true },
+  { key: 'diagrams', label: 'ERD & DFD', icon: '◇', roles: TECHNICAL },
+  { section: 'Marketing', roles: STAFF },
+  { key: 'clients', label: 'Clients', icon: '◉', roles: STAFF },
+  { key: 'campaigns', label: 'Campaigns', icon: '➤', roles: STAFF },
+  { key: 'ad-spend', label: 'Ad Spend', icon: '₨', roles: STAFF },
+  { key: 'deliverables', label: 'Deliverables', icon: '☑', roles: STAFF },
+  { section: 'Sales', roles: STAFF },
+  { key: 'leads', label: 'Leads', icon: '☺', roles: STAFF },
+  { key: 'followups', label: 'Follow-ups', icon: '☎', roles: STAFF },
+  { key: 'sales', label: 'Sales', icon: '$', roles: STAFF },
+  { section: 'Billing', roles: STAFF },
+  { key: 'invoices', label: 'Invoices', icon: '▤', roles: STAFF },
+  { key: 'payments', label: 'Payments', icon: '✓', roles: STAFF },
+  { section: 'Access', roles: STAFF },
+  { key: 'users', label: 'User Accounts', icon: '⚙', roles: STAFF },
 ];
+
+// The first page after signing in.
+function homePage(user) {
+  return { Customer: 'customer-dashboard.html', Developer: 'dev-dashboard.html' }[user.role] || 'dashboard.html';
+}
 
 const Session = {
   get() { try { return JSON.parse(localStorage.getItem('adledger_user')); } catch { return null; } },
@@ -26,17 +40,37 @@ const Session = {
 };
 
 const Layout = {
-  init(activeKey) {
+  // fullScreen: the page gets its own screen without the sidebar.
+  init(activeKey, { fullScreen = false } = {}) {
     const user = Session.get();
     if (!user) { window.location.replace('../index.html'); throw new Error('Not logged in'); }
+    const nav = NAV.filter(n => n.roles.includes(user.role));
+    if (!nav.some(n => n.key === activeKey)) {
+      window.location.replace(homePage(user));
+      throw new Error('This role cannot open this page');
+    }
+
+    if (fullScreen) {
+      document.body.innerHTML = `
+        <header class="screen-bar">
+          <div class="brand"><span class="logo">A</span>${CONFIG.APP_NAME} <span class="screen-title">${nav.find(n => n.key === activeKey).label}</span></div>
+          <span class="live" id="live"></span>
+          <div class="user">
+            <span>${UI.esc(user.full_name)} <small>(${UI.esc(user.role)})</small></span>
+            <a class="btn btn-sm" href="${homePage(user)}">Back to the app</a>
+          </div>
+        </header>
+        <main id="content" class="content screen"></main>`;
+      return;
+    }
 
     document.body.innerHTML = `
       <div class="app">
         <aside class="sidebar">
           <div class="brand"><span class="logo">A</span>${CONFIG.APP_NAME}</div>
-          <nav>${NAV.map(n => n.section
+          <nav>${nav.map(n => n.section
             ? `<div class="nav-section">${n.section}</div>`
-            : `<a href="${n.key}.html" class="nav-link ${n.key === activeKey ? 'active' : ''}"><i>${n.icon}</i>${n.label}</a>`).join('')}
+            : `<a href="${n.key}.html" ${n.newTab ? 'target="_blank" title="Opens in its own tab"' : ''} class="nav-link ${n.key === activeKey ? 'active' : ''}"><i>${n.icon}</i>${n.label}${n.newTab ? '<span class="new-tab">↗</span>' : ''}</a>`).join('')}
           </nav>
         </aside>
         <div class="main">

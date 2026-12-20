@@ -2,7 +2,7 @@
 from flask import Blueprint, jsonify
 
 from db import query
-from utils.auth import login_required
+from utils.auth import STAFF, has_role, roles_required
 
 bp = Blueprint("reports", __name__, url_prefix="/api/reports")
 
@@ -10,13 +10,13 @@ LEAD_STATUSES = ["New", "Contacted", "Converted", "Lost"]
 
 
 @bp.get("/campaign-performance")
-@login_required
+@roles_required(*STAFF)
 def campaign_performance():
     return jsonify(query("SELECT * FROM vw_campaign_performance ORDER BY campaign_id"))
 
 
 @bp.get("/dashboard")
-@login_required
+@roles_required(*STAFF)
 def dashboard():
     summary = query("SELECT * FROM vw_dashboard_summary", one=True)
     summary["top_campaigns"] = query(
@@ -24,16 +24,26 @@ def dashboard():
     )
     counts = {r["status"]: r["count"] for r in query("SELECT * FROM vw_leads_by_status")}
     summary["leads_by_status"] = [{"status": s, "count": counts.get(s, 0)} for s in LEAD_STATUSES]
+    summary["overdue_invoices"] = query(
+        "SELECT * FROM vw_outstanding_invoices WHERE days_past_due > 0 ORDER BY days_past_due DESC LIMIT 5")
+    if has_role("Admin"):
+        summary["accounts_by_role"] = query(
+            "SELECT role, COUNT(*) AS count FROM agency_user GROUP BY role ORDER BY role")
+        summary["recent_transactions"] = query(
+            "SELECT txn_id, txn_name, user_name, status, started_at FROM vw_transaction_monitor "
+            "ORDER BY txn_id DESC LIMIT 6")
+        for row in summary["recent_transactions"]:
+            row["started_at"] = row["started_at"].isoformat() + "Z"
     return jsonify(summary)
 
 
 @bp.get("/outstanding-invoices")
-@login_required
+@roles_required(*STAFF)
 def outstanding_invoices():
     return jsonify(query("SELECT * FROM vw_outstanding_invoices ORDER BY due_date"))
 
 
 @bp.get("/client-summary")
-@login_required
+@roles_required(*STAFF)
 def client_summary():
     return jsonify(query("SELECT * FROM vw_client_summary ORDER BY total_revenue DESC"))

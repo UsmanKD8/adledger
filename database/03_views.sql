@@ -119,3 +119,40 @@ SELECT
     (SELECT COALESCE(SUM(sale_amount), 0) FROM sale)              AS total_revenue,
     (SELECT COALESCE(SUM(balance), 0) FROM vw_invoice_balance)    AS outstanding,
     (SELECT COUNT(*) FROM deliverable WHERE status <> 'Done')     AS pending_deliverables;
+
+-- ---------------------------------------------------------------------
+-- Transaction monitor: each transaction with its user and step counts
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE VIEW vw_transaction_monitor AS
+SELECT
+    t.txn_id,
+    t.txn_name,
+    COALESCE(u.full_name, 'Visitor')  AS user_name,
+    u.role                                AS user_role,
+    t.status,
+    t.started_at,
+    t.duration_ms,
+    t.error_message,
+    COUNT(s.step_no)                      AS steps,
+    COUNT(DISTINCT s.table_name)          AS tables_used
+FROM transaction_log t
+LEFT JOIN agency_user u      ON u.user_id = t.user_id
+LEFT JOIN transaction_step s ON s.txn_id = t.txn_id
+GROUP BY t.txn_id, t.txn_name, u.full_name, u.role, t.status, t.started_at, t.duration_ms, t.error_message;
+
+-- ---------------------------------------------------------------------
+-- Lists the tables, views, triggers and procedures of this database for
+-- the developer dashboard. It runs with its owner's rights, so the
+-- application user can see the triggers without being allowed to change them.
+-- ---------------------------------------------------------------------
+DROP PROCEDURE IF EXISTS sp_db_objects;
+CREATE PROCEDURE sp_db_objects() READS SQL DATA SQL SECURITY DEFINER
+    SELECT IF(table_type = 'VIEW', 'View', 'Table') AS object_type, table_name AS object_name, NULL AS on_table
+      FROM information_schema.tables WHERE table_schema = DATABASE()
+    UNION ALL
+    SELECT 'Trigger', trigger_name, event_object_table
+      FROM information_schema.triggers WHERE trigger_schema = DATABASE()
+    UNION ALL
+    SELECT 'Procedure', routine_name, NULL
+      FROM information_schema.routines WHERE routine_schema = DATABASE()
+    ORDER BY object_type, object_name;

@@ -8,16 +8,18 @@
 -- =====================================================================
 USE adledger_db;
 
-INSERT INTO agency_user (user_id, full_name, email, password_hash, role) VALUES
-(1, 'Admin User',      'admin@adledger.test',   'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Admin'),
-(2, 'Account Manager', 'manager@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Manager'),
-(3, 'Sales Rep',       'sales@adledger.test',   'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Sales');
-
 INSERT INTO client (client_id, company_name, contact_person, email, phone, industry, status) VALUES
 (1, 'Bloom Cosmetics',  'Sara Khan',  'sara@bloom.test',    '0300-1111111', 'Beauty',      'Active'),
 (2, 'UrbanFit Gym',     'Ali Raza',   'ali@urbanfit.test',  '0301-2222222', 'Fitness',     'Active'),
 (3, 'TechNest Store',   'Hina Malik', 'hina@technest.test', '0302-3333333', 'Electronics', 'Active'),
 (4, 'Spice Route Cafe', 'Omar Shah',  'omar@spice.test',    '0303-4444444', 'Food',        'Inactive');
+
+INSERT INTO agency_user (user_id, full_name, email, password_hash, role, client_id) VALUES
+(1, 'Admin User',      'admin@adledger.test',   'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Admin',     NULL),
+(2, 'Account Manager', 'manager@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Manager',   NULL),
+(3, 'Sales Rep',       'sales@adledger.test',   'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Sales',     NULL),
+(4, 'Dev User',        'dev@adledger.test',     'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Developer', NULL),
+(5, 'Sara Khan',       'customer@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Customer', 1);
 
 INSERT INTO campaign (campaign_id, client_id, campaign_name, platform, objective, start_date, end_date, budget, status) VALUES
 (1, 1, 'Summer Glow Launch',  'Meta',      'Leads',       '2026-06-01', '2026-06-30', 150000, 'Completed'),

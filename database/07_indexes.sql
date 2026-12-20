@@ -22,3 +22,6 @@ CREATE INDEX idx_deliverable_status_due ON deliverable (status, due_date);
 
 -- Lead pipeline counts (vw_leads_by_status) are read from the index alone
 CREATE INDEX idx_lead_status ON `lead` (status);
+
+-- Transaction monitor: newest transactions first
+CREATE INDEX idx_txn_started ON transaction_log (started_at);
