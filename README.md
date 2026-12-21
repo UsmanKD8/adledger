@@ -16,12 +16,11 @@ DB PROJECT FOLDER/
 
 Everything is already installed and the database is loaded.
 
-1. Double-click `start-mysql.bat` (keep the window open).
-2. Double-click `start-backend.bat`.
-3. Open **http://localhost:5000** and sign in with `admin@adledger.test` / `password123`.
+Double-click `start-adledger.bat`. It starts MySQL and the backend and opens **http://localhost:5000**.
+Sign in with `admin@adledger.test` / `password123`. (`start-mysql.bat` and `start-backend.bat` start the two parts separately.)
 
 Local setup details: MySQL 8.4 is in `C:\Program Files\MySQL\MySQL Server 8.4`, data in
-`%LOCALAPPDATA%\MySQL\adledger`. `root` has no password and only accepts local connections;
+`%USERPROFILE%\AdLedgerMySQL`. `root` has no password and only accepts local connections;
 the backend uses its own user `adledger_app` (password in `backend/.env`, not committed).
 
 ## 1. Database (MySQL 8)

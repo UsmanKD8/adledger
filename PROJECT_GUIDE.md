@@ -186,6 +186,9 @@ Rules the frontend expects:
 
 ## 5. Run it on your own computer
 
+**On the project computer:** double-click `start-adledger.bat`. It starts MySQL and the backend and opens the website with the
+real database. The steps below are for any other computer.
+
 1. Install MySQL 8 and Python 3.
 2. Load the database: run the scripts in the order given above (MySQL Workbench, or `mysql -u root -p < file.sql`).
 3. Backend:
