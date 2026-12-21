@@ -10,7 +10,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 import pymysql
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, abort, jsonify, request, send_from_directory
 from flask.json.provider import DefaultJSONProvider
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException
@@ -52,6 +52,15 @@ def create_app():
     app.register_blueprint(transactions.bp)
     app.register_blueprint(crud.bp)
     app.teardown_appcontext(close_db)
+
+    @app.before_request
+    def check_json():
+        """Every field must be a plain value. "_before" (see crud.py) is compared, never sent to SQL."""
+        data = request.get_json(silent=True)
+        if data is None:
+            return
+        if not isinstance(data, dict) or any(isinstance(v, (dict, list)) for k, v in data.items() if k != "_before"):
+            abort(400, description="The data is not in the expected format")
 
     @app.after_request
     def security_headers(response):

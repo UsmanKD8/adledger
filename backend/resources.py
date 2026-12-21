@@ -8,8 +8,8 @@ RESOURCES = {
         "label": "user account",
         "table": "agency_user",
         "pk": "user_id",
-        "columns": ["full_name", "email", "role", "client_id"],
-        "select": "user_id, full_name, email, role, client_id, created_at",  # never expose password_hash
+        "columns": ["full_name", "email", "role", "client_id", "status"],
+        "select": "user_id, full_name, email, role, client_id, status, created_at",  # never expose password_hash
         "write_roles": ["Admin"],
     },
     "clients": {

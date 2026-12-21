@@ -1,5 +1,6 @@
 """MySQL connection handling: one connection per request, closed on teardown."""
 import os
+import random
 import tempfile
 import time
 
@@ -26,9 +27,10 @@ def ssl_options(cfg):
 def connect(cfg):
     """
     Opens a connection. Small hosted plans pause an idle database and allow few
-    connections at a time, so a failed attempt is repeated before giving up.
+    connections at a time, so a failed attempt is repeated before giving up. The
+    random wait keeps many users from all trying again at the same moment.
     """
-    for attempt in range(3):
+    for attempt in range(6):
         try:
             return pymysql.connect(
                 host=cfg["DB_HOST"],
@@ -43,9 +45,9 @@ def connect(cfg):
                 **ssl_options(cfg),
             )
         except pymysql.OperationalError as e:
-            if attempt == 2 or e.args[0] not in RETRY_CODES:
+            if attempt == 5 or e.args[0] not in RETRY_CODES:
                 raise
-            time.sleep(0.5)
+            time.sleep(random.uniform(0.2, 0.8))
 
 
 def get_db():

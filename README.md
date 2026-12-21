@@ -2,7 +2,7 @@
 
 CSC204 Database Systems project. MySQL + Python Flask + HTML/CSS/JS.
 
-**Live:** https://adledger-frontend.vercel.app (sign-up: `/signup.html`) · **Full guide:** [PROJECT_GUIDE.md](PROJECT_GUIDE.md)
+**Live:** https://adledger-frontend.vercel.app (project tour: `/demo.html`) · **Full guide:** [PROJECT_GUIDE.md](PROJECT_GUIDE.md)
 
 ```
 DB PROJECT FOLDER/
@@ -18,7 +18,7 @@ Everything is already installed and the database is loaded.
 
 1. Double-click `start-mysql.bat` (keep the window open).
 2. Double-click `start-backend.bat`.
-3. Open **http://localhost:5000** and log in with `admin@adledger.test` / `password123`.
+3. Open **http://localhost:5000** and sign in with `admin@adledger.test` / `password123`.
 
 Local setup details: MySQL 8.4 is in `C:\Program Files\MySQL\MySQL Server 8.4`, data in
 `%LOCALAPPDATA%\MySQL\adledger`. `root` has no password and only accepts local connections;
@@ -39,7 +39,8 @@ file lists the seed as 02 and the triggers as 04).
 | `05_queries.sql` | 10 report queries: JOINs, subqueries, GROUP BY / HAVING, CTE, window functions |
 | `06_transactions.sql` | COMMIT, ROLLBACK, SAVEPOINT and automatic rollback on error |
 | `07_indexes.sql` | Indexes on date and status columns; EXPLAIN results in `explain_results.md` |
-| `erd.png` / `erd.svg` | ER diagram with cardinality |
+| `erd.png` / `erd.svg` | ER diagram, Crow's Foot notation |
+| `erd-chen.png` / `erd-chen.svg` | ER diagram, Chen notation |
 | `diagrams/` | Data flow diagrams, levels 0, 1 and 2 (`make_dfd.py` draws them) |
 | `normalization.md` | 1NF → 2NF → 3NF |
 
@@ -73,11 +74,12 @@ API runs at `http://localhost:5000/api`, and the full app opens at **http://loca
 
 | Endpoint | Methods |
 |---|---|
-| `/api/auth/login`, `/api/auth/logout`, `/api/auth/me` | POST, POST, GET |
+| `/api/auth/login`, `/api/auth/logout`, `/api/auth/me` | POST, POST, GET and PUT |
 | `/api/<resource>` | GET, POST |
 | `/api/<resource>/<id>` | GET, PUT, DELETE |
 | `/api/auth/signup` | POST |
 | `/api/customer/dashboard`, `/api/customer/payments` | GET, POST (Customer) |
+| `/api/customer/<kind>`, `/api/customer/<kind>/<id>`, `/api/customer/deliverables/<id>/done`, `/api/customer/company` | POST, PUT, POST, PUT (Customer) |
 | `/api/transactions`, `/api/transactions/demo/<kind>`, `/api/dev/overview` | GET, POST, GET (Developer, Admin) |
 | `/api/reports/dashboard`, `/campaign-performance`, `/outstanding-invoices`, `/client-summary` | GET |
 
@@ -93,6 +95,8 @@ for the Transaction Monitor page.
 
 - `USE_MOCK: true` – runs on built-in sample data, no backend needed (open `frontend/index.html`).
 - `USE_MOCK: false` – uses the Flask API. Open **http://localhost:5000** (always `localhost`, not `127.0.0.1`, so the login cookie works).
+
+The app shows its own source code from `frontend/assets/code.json`. Run `python frontend/make_code.py` after changing code.
 
 ## 4. Deployment (free plans)
 

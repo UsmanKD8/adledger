@@ -26,7 +26,8 @@ CREATE TABLE client (
 -- ---------------------------------------------------------------------
 -- Agency_User : everyone who can log in. Staff roles are Admin, Manager
 -- and Sales; Developer sees only the technical pages; a Customer account
--- belongs to one client and sees only that client's data.
+-- belongs to one client and sees only that client's data. An Admin or
+-- Developer who signs up stays Pending (no access) until an Admin approves.
 -- (RESTRICT on the FK: MySQL does not allow CASCADE on a CHECK column.)
 -- ---------------------------------------------------------------------
 CREATE TABLE agency_user (
@@ -36,6 +37,7 @@ CREATE TABLE agency_user (
     password_hash  VARCHAR(255) NOT NULL,
     role           ENUM('Admin', 'Manager', 'Sales', 'Developer', 'Customer') NOT NULL DEFAULT 'Sales',
     client_id      INT,
+    status         ENUM('Active', 'Pending') NOT NULL DEFAULT 'Active',
     created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_user_client FOREIGN KEY (client_id)
         REFERENCES client (client_id) ON UPDATE RESTRICT ON DELETE RESTRICT,

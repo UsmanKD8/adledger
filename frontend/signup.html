@@ -4,26 +4,48 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create account · AdLedger</title>
+  <script src="assets/js/theme.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
 </head>
 <body>
   <div class="auth-page">
-    <div class="auth-card">
-      <div class="brand"><img class="logo" src="assets/img/logo.svg" alt="">AdLedger</div>
-      <p class="muted">Campaign-to-Revenue Intelligence for marketing agencies</p>
-      <h1 class="auth-title">Create an account</h1>
-      <form id="signupForm">
-        <label class="field"><span>Full name</span><input name="full_name" maxlength="100" autocomplete="name" required></label>
-        <label class="field"><span>Company</span><input name="company_name" maxlength="120" autocomplete="organization" required></label>
-        <label class="field"><span>Email</span><input name="email" type="email" maxlength="120" autocomplete="email" required></label>
-        <label class="field"><span>Password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required><small>At least 8 characters</small></label>
-        <label class="field"><span>Confirm password</span><input name="confirm" type="password" minlength="8" autocomplete="new-password" required></label>
-        <button class="btn btn-primary" type="submit">Create account</button>
-      </form>
-      <p class="auth-switch">Already have an account? <a href="index.html">Sign in</a></p>
-      <p class="muted auth-note">This creates a customer account for your company. Agency staff accounts are added by an Admin.</p>
-    </div>
+    <main class="auth-main">
+      <div class="auth-bar"><a class="brand" href="index.html"><img class="logo" src="assets/img/logo.svg" alt="">AdLedger</a><span class="theme-slot"></span></div>
+      <div class="auth-card">
+        <section id="stepRoles">
+          <h1 class="auth-title">Create an account</h1>
+          <p class="pick-label">Who is the account for?</p>
+          <div class="choices">
+            <button type="button" class="choice" data-role="Customer"><span><b>Sign up as Customer</b><small>For your company. Ready at once</small></span></button>
+            <button type="button" class="choice" data-role="Admin"><span><b>Sign up as Admin</b><small>For agency staff. An Admin approves it</small></span></button>
+            <button type="button" class="choice" data-role="Developer"><span><b>Sign up as Dev</b><small>For developers. An Admin approves it</small></span></button>
+          </div>
+        </section>
+
+        <section id="stepForm" hidden>
+          <button type="button" class="back-link" id="back">← Back</button>
+          <h1 class="auth-title" id="formTitle">Sign up</h1>
+          <p class="pick-label" id="formNote"></p>
+          <form id="signupForm">
+            <label class="field"><span>Full name</span><input name="full_name" maxlength="100" autocomplete="name" required></label>
+            <label class="field" id="companyField"><span>Company</span><input name="company_name" maxlength="120" autocomplete="organization" required></label>
+            <label class="field"><span>Email</span><input name="email" type="email" maxlength="120" autocomplete="email" required></label>
+            <label class="field"><span>Password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required><small>At least 8 characters</small></label>
+            <label class="field"><span>Confirm password</span><input name="confirm" type="password" minlength="8" autocomplete="new-password" required></label>
+            <button class="btn btn-primary" type="submit">Create account</button>
+          </form>
+        </section>
+
+        <section id="stepDone" hidden>
+          <h1 class="auth-title">Waiting for approval</h1>
+          <p class="pick-label">Your account is saved. You can sign in after an Admin opens User Accounts and sets it to Active.</p>
+          <a class="btn btn-primary" href="signin.html">Go to sign in</a>
+        </section>
+        <p class="auth-switch">Already have an account? <a href="signin.html">Sign in</a></p>
+      </div>
+    </main>
+    <aside class="auth-side"><h2>Start with your first campaign. The reports fill themselves in.</h2><img class="light-pic" src="assets/img/dashboard.webp" alt=""><img class="dark-pic" src="assets/img/dashboard-dark.webp" alt="" loading="lazy"></aside>
   </div>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/mock-data.js"></script>

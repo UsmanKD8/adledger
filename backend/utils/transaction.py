@@ -14,7 +14,7 @@ import time
 from datetime import datetime, timezone
 
 import pymysql
-from flask import current_app, g
+from flask import abort, current_app, g
 from werkzeug.exceptions import HTTPException
 
 from db import get_db
@@ -22,6 +22,20 @@ from utils.errors import friendly_message
 
 KEEP = 500  # older transactions are removed from the log, so it cannot fill a small database
 CHANGES = ("INSERT", "UPDATE", "DELETE", "TRIGGER")
+
+
+def check_unchanged(old, before):
+    """
+    Stops an edit if another user saved this record after the form was opened;
+    otherwise the second save would silently undo the first. "before" holds the
+    values the form started with. The row is locked, so it cannot change now.
+    """
+    if not isinstance(before, dict):
+        return
+    now = current_app.json.loads(current_app.json.dumps(old))
+    if any(c in now and now[c] != v for c, v in before.items()):
+        abort(409, description="Another user changed this record while you were editing. "
+                               "Close the form to see the new values, then edit again")
 
 
 class Transaction:

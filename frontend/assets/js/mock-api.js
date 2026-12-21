@@ -241,12 +241,7 @@ const Mock = {
       }
       const row = t.run('INSERT', table, `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '%s').join(', ')})`,
         `New ${label}`, () => this.insertRow(resource, record));
-      if (lead && lead.status !== 'Converted') {
-        t.add('TRIGGER', 'lead', `trg_sale_converts_lead: lead status ${lead.status} → Converted`);
-        t.add('TRIGGER', 'lead_status_log', 'trg_lead_status_log: status change written to the history');
-        this.logLeadStatus(lead.lead_id, lead.status, 'Converted');
-        lead.status = 'Converted';
-      }
+      if (lead) this.convertLead(t, lead);
       return row;
     }).value;
   },
@@ -260,17 +255,21 @@ const Mock = {
     });
   },
 
-  update(resource, id, record) {
+  update(resource, id, record, before) {
     const [table, label] = MOCK_TABLES[resource];
     record = this.cleanUser(resource, record);
     if (resource === 'users' && id == Session.get()?.user_id && record.role && record.role !== 'Admin') {
       throw new Error('You cannot change your own role');
     }
+    if (resource === 'users' && id == Session.get()?.user_id && record.status === 'Pending') {
+      throw new Error('You cannot deactivate your own account');
+    }
     return this.transaction(`Edit ${label}`, t => {
       const row = this.lockRow(t, resource, id);
       const old = { ...row };
+      this.checkUnchanged(row, before);
       const invoiceIds = resource === 'payments' ? [...new Set([Number(old.invoice_id), Number(record.invoice_id ?? old.invoice_id)])] : [];
-      const before = invoiceIds.map(i => this.lockInvoice(t, i).status);
+      const statuses = invoiceIds.map(i => this.lockInvoice(t, i).status);
       const columns = Object.keys(record).filter(k => k !== 'demo_hash');
       t.run('UPDATE', table, `UPDATE ${table} SET ${columns.map(c => `${c} = %s`).join(', ')} WHERE ${ID_KEYS[resource]} = %s`,
         `Change ${label} #${id}`, () => {
@@ -279,7 +278,7 @@ const Mock = {
           this.validate(resource, next);
           Object.assign(row, next);
         });
-      invoiceIds.forEach((i, n) => this.noteStatus(t, 'trg_payment_after_update', i, before[n]));
+      invoiceIds.forEach((i, n) => this.noteStatus(t, 'trg_payment_after_update', i, statuses[n]));
       if (resource === 'invoices') this.noteStatus(t, 'trg_invoice_before_update', id, old.status);
       if (resource === 'leads' && row.status !== old.status) {
         this.logLeadStatus(id, old.status, row.status);
@@ -332,29 +331,66 @@ const Mock = {
     // Seeded users (04_seed.sql) use password123; accounts made in demo mode use their own password.
     const ok = user && (user.demo_hash ? user.demo_hash === await this.hash(password) : password === 'password123');
     if (!ok) throw Object.assign(new Error('Invalid email or password'), { status: 401 });
+    if (user.status === 'Pending') throw Object.assign(new Error('This account is waiting for approval by an Admin'), { status: 403 });
     return { user: this.publicUser(user) };
+  },
+
+  async updateMe({ full_name, current_password, new_password }) {
+    this.reload();
+    const user = this.find('users', Session.get().user_id);
+    const name = String(full_name).trim();
+    if (!name) throw new Error('Enter your name (up to 100 characters)');
+    let demo_hash;
+    if (new_password) {
+      const right = user.demo_hash ? user.demo_hash === await this.hash(current_password) : current_password === 'password123';
+      if (!right) throw new Error('The current password is wrong');
+      if (new_password.length < 8) throw new Error('Password must be at least 8 characters');
+      demo_hash = await this.hash(new_password);
+    }
+    this.transaction('Edit own account', t => {
+      const row = this.find('users', user.user_id);
+      t.run('UPDATE', 'agency_user', 'UPDATE agency_user SET full_name = %s WHERE user_id = %s', 'Change own name', () => { row.full_name = name; });
+      if (demo_hash) {
+        t.run('UPDATE', 'agency_user', 'UPDATE agency_user SET password_hash = %s WHERE user_id = %s', 'Change own password', () => { row.demo_hash = demo_hash; });
+      }
+    });
+    return { user: this.publicUser(this.find('users', user.user_id)) };
   },
 
   async signup(form) {
     const full_name = String(form.full_name).trim();
-    const company = String(form.company_name).trim();
+    const role = form.role || 'Customer';
+    const company = role === 'Customer' ? String(form.company_name).trim() : '-';
     const email = String(form.email).trim().toLowerCase();
     if (!full_name || !company || !email || !form.password) throw new Error('Name, company, email and password are required');
     if (form.password.length < 8) throw new Error('Password must be at least 8 characters');
     const demo_hash = await this.hash(form.password);
+    const checkEmail = t => {
+      t.add('CHECK', 'agency_user', 'Is the email already used?', 'SELECT user_id FROM agency_user WHERE email = %s');
+      if (MOCK.users.some(u => u.email === email)) throw new Error('An account with this email already exists');
+    };
+    if (role !== 'Customer') {
+      this.transaction(`${role} sign-up`, t => {
+        checkEmail(t);
+        t.run('INSERT', 'agency_user',
+          "INSERT INTO agency_user (full_name, email, password_hash, role, status) VALUES (%s, %s, %s, %s, 'Pending')",
+          `New ${role} account, waiting for approval`,
+          () => this.insertRow('users', { full_name, email, role, client_id: null, status: 'Pending', demo_hash }));
+      });
+      return { pending: true };
+    }
     const { value } = this.transaction('Customer sign-up', t => {
       t.add('CHECK', 'client', 'Is the company already registered?', 'SELECT client_id FROM client WHERE company_name = %s');
       if (MOCK.clients.some(c => c.company_name.toLowerCase() === company.toLowerCase())) {
         throw new Error('This company is already registered. Ask the agency to add your account.');
       }
-      t.add('CHECK', 'agency_user', 'Is the email already used?', 'SELECT user_id FROM agency_user WHERE email = %s');
-      if (MOCK.users.some(u => u.email === email)) throw new Error('An account with this email already exists');
+      checkEmail(t);
       const client = t.run('INSERT', 'client', 'INSERT INTO client (company_name, contact_person, email) VALUES (%s, %s, %s)', 'New company',
         () => this.insertRow('clients', { company_name: company, contact_person: full_name, email, phone: null, industry: null, status: 'Active' }));
       const user = t.run('INSERT', 'agency_user',
         "INSERT INTO agency_user (full_name, email, password_hash, role, client_id) VALUES (%s, %s, %s, 'Customer', %s)",
         'New customer account for that company',
-        () => this.insertRow('users', { full_name, email, role: 'Customer', client_id: client.client_id, demo_hash }));
+        () => this.insertRow('users', { full_name, email, role: 'Customer', client_id: client.client_id, status: 'Active', demo_hash }));
       t.userId = user.user_id;
       return user;
     });
@@ -367,7 +403,8 @@ const Mock = {
     const id = Session.get().client_id;
     const company = this.find('clients', id);
     if (!company) throw new Error('This account is not linked to a company');
-    const campaigns = this.campaignPerformance().filter(c => c.client_id == id);
+    const campaigns = this.campaignPerformance().filter(c => c.client_id == id)
+      .map(c => ({ ...this.find('campaigns', c.campaign_id), ...c })).reverse();
     const invoices = MOCK.invoices.filter(i => i.client_id == id).map(i => {
       const amount_paid = this.paid(i.invoice_id);
       return { ...i, amount_paid, balance: i.total_amount - amount_paid };
@@ -383,7 +420,99 @@ const Mock = {
       deliverables: MOCK.deliverables
         .map(d => ({ ...d, campaign_name: campaigns.find(c => c.campaign_id == d.campaign_id)?.campaign_name }))
         .filter(d => d.campaign_name),
+      leads: MOCK.leads
+        .map(l => ({ ...l, campaign_name: campaigns.find(c => c.campaign_id == l.campaign_id)?.campaign_name }))
+        .filter(l => l.campaign_name).reverse(),
     };
+  },
+
+  // Same rules as backend/routes/customer.py: only records of the customer's own company.
+  lockOwn(t, table, id) {
+    const resource = { campaign: 'campaigns', lead: 'leads', deliverable: 'deliverables' }[table];
+    return t.run('LOCK', table, `SELECT status FROM ${table} … WHERE ${table}_id = %s AND client_id = %s FOR UPDATE`,
+      `Lock the ${table}, only if it belongs to this customer`, () => {
+        const row = this.find(resource, id);
+        const campaign = table === 'campaign' ? row : row && this.find('campaigns', row.campaign_id);
+        if (campaign?.client_id != Session.get().client_id) throw new Error(`${table[0].toUpperCase()}${table.slice(1)} not found`);
+        return row;
+      });
+  },
+
+  customerAdd(kind, form) {
+    const [label, parent] = {
+      campaigns: ['campaign'], leads: ['lead', 'campaign'], ad_spend: ['ad spend', 'campaign'],
+      sales: ['sale', 'lead'], deliverables: ['task', 'campaign'],
+    }[kind];
+    const user = Session.get();
+    const defaults = {
+      campaigns: { client_id: user.client_id, status: 'Active' }, leads: { status: 'New' },
+      ad_spend: { impressions: 0, clicks: 0 }, sales: {}, deliverables: { user_id: user.user_id, status: 'Pending' },
+    }[kind];
+    const filled = Object.fromEntries(Object.entries(form).filter(([, v]) => v !== ''));
+    const record = { ...defaults, ...filled };
+    const [table] = MOCK_TABLES[kind];
+    const columns = Object.keys(record);
+    return this.transaction(`Customer adds ${label}`, t => {
+      const owner = parent && this.lockOwn(t, parent, form[`${parent}_id`]);
+      const row = t.run('INSERT', table, `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '%s').join(', ')})`,
+        `New ${label}`, () => this.insertRow(kind, record));
+      if (kind === 'sales') this.convertLead(t, owner);
+      return row;
+    }).value;
+  },
+
+  customerEdit(kind, id, form, before) {
+    const table = { campaigns: 'campaign', leads: 'lead' }[kind];
+    this.transaction(`Customer edits ${table}`, t => {
+      const row = this.lockOwn(t, table, id);
+      const old = { ...row };
+      this.checkUnchanged(row, before);
+      if (kind === 'leads' && form.status && form.status !== old.status && [form.status, old.status].includes('Converted')) {
+        throw new Error('A lead becomes Converted only when a sale is recorded, and then stays Converted');
+      }
+      t.run('UPDATE', table, `UPDATE ${table} SET ${Object.keys(form).map(c => `${c} = %s`).join(', ')} WHERE ${table}_id = %s`,
+        `Change ${table} #${id}`, () => {
+          const next = { ...row, ...Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v === '' ? null : v])) };
+          this.validate(kind, next);
+          Object.assign(row, next);
+        });
+      if (kind === 'leads' && row.status !== old.status) {
+        this.logLeadStatus(id, old.status, row.status);
+        t.add('TRIGGER', 'lead_status_log', `trg_lead_status_log: ${old.status} → ${row.status} written to the history`);
+      }
+    });
+    return { ok: true };
+  },
+
+  customerCompany({ contact_person, email, phone, industry }) {
+    this.transaction('Customer edits company', t => t.run('UPDATE', 'client',
+      'UPDATE client SET contact_person = %s, email = %s, phone = %s, industry = %s WHERE client_id = %s', 'Change own contact details',
+      () => Object.assign(this.find('clients', Session.get().client_id), { contact_person, email, phone, industry })));
+    return { ok: true };
+  },
+
+  checkUnchanged(row, before) {
+    if (before && Object.keys(before).some(k => k in row && row[k] !== before[k])) {
+      throw new Error('Another user changed this record while you were editing. Close the form to see the new values, then edit again');
+    }
+  },
+
+  customerFinishTask(id) {
+    this.transaction('Customer finishes task', t => {
+      const task = this.lockOwn(t, 'deliverable', id);
+      t.run('UPDATE', 'deliverable', "UPDATE deliverable SET status = 'Done' WHERE deliverable_id = %s", 'Task is done',
+        () => { task.status = 'Done'; });
+    });
+    return { ok: true };
+  },
+
+  // What trg_sale_converts_lead and trg_lead_status_log do after a sale.
+  convertLead(t, lead) {
+    if (lead.status === 'Converted') return;
+    t.add('TRIGGER', 'lead', `trg_sale_converts_lead: lead status ${lead.status} → Converted`);
+    t.add('TRIGGER', 'lead_status_log', 'trg_lead_status_log: status change written to the history');
+    this.logLeadStatus(lead.lead_id, lead.status, 'Converted');
+    lead.status = 'Converted';
   },
 
   customerPay({ invoice_id, amount, payment_method }) {
@@ -523,6 +652,7 @@ const Mock = {
     };
     if (Session.get()?.role === 'Admin') {
       summary.accounts_by_role = Object.entries(count(MOCK.users, 'role')).map(([role, n]) => ({ role, count: n }));
+      summary.pending_accounts = MOCK.users.filter(u => u.status === 'Pending');
       summary.recent_transactions = MOCK.transactions.slice(-6).reverse();
     }
     return summary;

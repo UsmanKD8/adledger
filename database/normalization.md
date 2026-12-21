@@ -60,7 +60,7 @@ to avoid NULLs; `sale.lead_id` is UNIQUE because a lead has at most one sale.
 **PK** in bold, *FK* in italics.
 
 - client (**client_id**, company_name, contact_person, email, phone, industry, status)
-- agency_user (**user_id**, *client_id*, full_name, email, password_hash, role, created_at); `client_id` is filled only for customer accounts
+- agency_user (**user_id**, *client_id*, full_name, email, password_hash, role, status, created_at); `client_id` is filled only for customer accounts
 - campaign (**campaign_id**, *client_id*, campaign_name, platform, objective, start_date, end_date, budget, status)
 - ad_spend (**spend_id**, *campaign_id*, spend_date, amount, impressions, clicks)
 - lead (**lead_id**, *campaign_id*, lead_name, email, phone, source, lead_date, status)
@@ -73,7 +73,7 @@ to avoid NULLs; `sale.lead_id` is UNIQUE because a lead has at most one sale.
 - transaction_log (**txn_id**, *user_id*, txn_name, status, started_at, duration_ms, error_message)
 - transaction_step (***txn_id*, step_no**, action, table_name, detail, sql_text, result)
 
-Cardinality is shown in [erd.png](erd.png). Every relationship is one-to-many, except lead to sale, which is one to zero-or-one.
+Cardinality is shown in [erd.png](erd.png) (Crow's Foot) and [erd-chen.png](erd-chen.png) (Chen). Every relationship is one-to-many, except lead to sale, which is one to zero-or-one.
 
 ## 6. Derived values
 

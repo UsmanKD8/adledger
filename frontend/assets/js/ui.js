@@ -33,13 +33,13 @@ const UI = {
   },
   kpiGrid(items) {
     return `<div class="kpi-grid${items.length === 8 ? " kpi-4x2" : ""}">${items.map(([label, value]) =>
-      `<div class="card kpi"><div class="label">${UI.esc(label)}</div><div class="value">${UI.esc(value)}</div></div>`).join('')}</div>`;
+      `<div class="kpi"><div class="label">${UI.esc(label)}</div><div class="value">${UI.esc(value)}</div></div>`).join('')}</div>`;
   },
-  // columns: [heading, row => html, isNumber]
-  table(title, columns, rows, empty) {
+  // columns: [heading, row => html, isNumber]; actions: html shown beside the title
+  table(title, columns, rows, empty, actions = '') {
     return `
       <div class="card table-wrap">
-        <h2 class="card-title">${UI.esc(title)}</h2>
+        ${title ? `<div class="table-head"><h2>${UI.esc(title)}</h2>${actions}</div>` : ''}
         <table class="table">
           <thead><tr>${columns.map(([h, , num]) => `<th class="${num ? 'num' : ''}">${UI.esc(h)}</th>`).join('')}</tr></thead>
           <tbody>${rows.map(r => `<tr>${columns.map(([, cell, num]) => `<td class="${num ? 'num' : ''}">${cell(r)}</td>`).join('')}</tr>`).join('')
@@ -88,9 +88,14 @@ const UI = {
   },
 
   // Runs a page's load function; shows a spinner first and an error box with Retry if it fails.
-  async loadPage(fn) {
+  // live: runs again every few seconds, so changes made by other users appear by themselves.
+  async loadPage(fn, live = false) {
     UI.loading();
-    try { await fn(); } catch (err) {
+    UI.lastData = null;
+    try {
+      await fn();
+      if (live) UI.keepFresh(fn);
+    } catch (err) {
       const content = document.getElementById('content');
       content.innerHTML = `
         <div class="card state" role="alert">
@@ -98,8 +103,42 @@ const UI = {
           <p class="muted">${UI.esc(err.message)}</p>
           <button class="btn btn-primary">Try again</button>
         </div>`;
-      content.querySelector('button').addEventListener('click', () => UI.loadPage(fn));
+      content.querySelector('button').addEventListener('click', () => UI.loadPage(fn, live));
     }
+  },
+
+  // Repeats a load function, but never while the tab is hidden or a form is open.
+  keepFresh(fn) {
+    clearInterval(UI.freshTimer);
+    let busy = false;
+    UI.freshTimer = setInterval(async () => {
+      if (busy || document.hidden || document.querySelector('.modal-backdrop')) return;
+      busy = true;
+      try { await fn(); } catch { /* offline for a moment: keep the page and try again */ }
+      busy = false;
+    }, 10000);
+  },
+
+  // True when the data differs from the last call, so an unchanged page is not drawn again.
+  changed(data) {
+    const text = JSON.stringify(data);
+    if (text === UI.lastData) return false;
+    UI.lastData = text;
+    return true;
+  },
+
+  // A text that starts with = + - @ would run as a formula in Excel, so it gets a ' in front.
+  downloadCsv(name, heads, rows) {
+    const cell = v => {
+      const text = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v ?? '');
+      return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    };
+    const csv = [heads, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['\ufeff', csv], { type: 'text/csv' })); // the mark makes Excel read it as UTF-8
+    link.download = `${name.toLowerCase().replace(/\s+/g, '-')}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   },
 
   toast(msg, type = 'ok') {
@@ -212,12 +251,15 @@ const UI = {
     await fetchAll();
 
     const content = document.getElementById('content');
+    const statusField = cfg.fields.find(f => f.key === 'status');
     content.innerHTML = `
       <div class="page-head">
         <div><h1>${cfg.title}</h1><p class="muted">${cfg.subtitle || ''} · <span id="rowCount"></span></p></div>
         <div class="page-actions">
-          <input type="search" class="search" placeholder="Search…" aria-label="Search ${cfg.title}">
-          ${canWrite ? `<button class="btn btn-primary" id="addBtn">+ Add ${cfg.singular}</button>` : ''}
+          <input type="search" class="search" placeholder="Search" aria-label="Search ${cfg.title}">
+          ${statusField ? `<select class="filter" aria-label="Filter by status"><option value="">All statuses</option>${statusField.options.map(o => `<option>${o}</option>`).join('')}</select>` : ''}
+          <button class="btn" id="exportBtn" title="Download the rows shown here as an Excel (CSV) file">${icon('save')}Export</button>
+          ${canWrite ? `<button class="btn btn-primary" id="addBtn">${icon('plus')}Add ${cfg.singular.toLowerCase()}</button>` : ''}
         </div>
       </div>
       <div class="card table-wrap"><table class="table"><thead></thead><tbody></tbody></table></div>`;
@@ -225,12 +267,16 @@ const UI = {
     const cols = cfg.fields.filter(f => f.table !== false);
     const tbody = content.querySelector('tbody');
     const search = content.querySelector('.search');
+    const filter = content.querySelector('.filter');
+    const special = cfg.rowAction; // { label, when(row), data }: saves fixed values with one click
+    let shown = [];
     content.querySelector('thead').innerHTML =
       `<tr><th>#</th>${cols.map(c => `<th class="${c.type === 'number' ? 'num' : ''}">${c.label}</th>`).join('')}<th></th></tr>`;
 
     const render = () => {
       const q = search.value.toLowerCase();
-      const shown = rows.filter(r => !q || cols.some(c => UI.cellText(c, r, refs).toLowerCase().includes(q)));
+      shown = rows.filter(r => (!filter?.value || r.status === filter.value)
+        && (!q || cols.some(c => UI.cellText(c, r, refs).toLowerCase().includes(q))));
       content.querySelector('#rowCount').textContent = `${shown.length} of ${rows.length} records`;
       tbody.innerHTML = shown.length
         ? shown.map(r => `
@@ -238,19 +284,21 @@ const UI = {
             <td class="muted">${r[idKey]}</td>
             ${cols.map(c => `<td class="${c.type === 'number' ? 'num' : ''}">${UI.cellValue(c, r, refs)}</td>`).join('')}
             <td class="row-actions">
+              ${cfg.rowLink ? `<a class="btn btn-sm" href="${cfg.rowLink.href(r)}">${cfg.rowLink.label}</a>` : ''}
+              ${canWrite && special?.when(r) ? `<button class="btn btn-sm btn-primary" data-special="${r[idKey]}">${special.label}</button>` : ''}
               ${canWrite ? `<button class="btn btn-sm" data-edit="${r[idKey]}">Edit</button>` : ''}
               ${canDelete ? `<button class="btn btn-sm btn-danger" data-del="${r[idKey]}">Delete</button>` : ''}
             </td>
           </tr>`).join('')
         : `<tr><td colspan="${cols.length + 2}" class="empty">No records found</td></tr>`;
     };
-    const load = async () => { await fetchAll(); render(); };
+    const load = async () => { await fetchAll(); if (UI.changed([rows, refs])) render(); };
 
     const openForm = row => {
       const body = `<div class="form-grid">${cfg.fields.filter(f => f.form !== false)
         .map(f => UI.fieldInput(f, row?.[f.key], refs, !row)).join('')}</div>`;
       UI.openModal(`${row ? 'Edit' : 'Add'} ${cfg.singular}`, body, async data => {
-        if (row) await API.update(cfg.resource, row[idKey], data);
+        if (row) await API.update(cfg.resource, row[idKey], data, row);
         else await API.create(cfg.resource, data);
         UI.toast(`${cfg.singular} saved`);
         await load();
@@ -258,10 +306,21 @@ const UI = {
     };
 
     search.addEventListener('input', render);
+    filter?.addEventListener('change', render);
+    content.querySelector('#exportBtn').addEventListener('click', () => {
+      const cell = (c, r) => (c.ref ? UI.cellText(c, r, refs) : r[c.key] ?? '');
+      UI.downloadCsv(cfg.title, ['ID', ...cols.map(c => c.label)], shown.map(r => [r[idKey], ...cols.map(c => cell(c, r))]));
+    });
     content.querySelector('#addBtn')?.addEventListener('click', () => openForm(null));
     tbody.addEventListener('click', async e => {
       const editId = e.target.dataset.edit;
       const delId = e.target.dataset.del;
+      const specialId = e.target.dataset.special;
+      if (specialId) {
+        e.target.disabled = true;
+        try { await API.update(cfg.resource, specialId, special.data); UI.toast(`${cfg.singular} saved`); await load(); }
+        catch (err) { UI.toast(err.message, 'err'); e.target.disabled = false; }
+      }
       if (editId) openForm(rows.find(r => r[idKey] == editId));
       if (delId && confirm(`Delete this ${cfg.singular.toLowerCase()}?`)) {
         try { await API.remove(cfg.resource, delId); UI.toast(`${cfg.singular} deleted`); await load(); }
@@ -270,5 +329,7 @@ const UI = {
     });
 
     render();
+    UI.changed([rows, refs]);
+    UI.keepFresh(load);
   },
 };

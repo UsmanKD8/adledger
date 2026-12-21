@@ -13,20 +13,27 @@ let chosen = null;
 
 function show(step) {
   document.querySelectorAll('.auth-card section').forEach(s => { s.hidden = s.id !== step; });
-  document.querySelector('.auth-switch').hidden = step === 'stepStart';
   const first = document.querySelector(`#${step} .choice, #${step} input`);
   if (first) first.focus();
 }
 
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
-document.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', () => {
-  chosen = b.dataset.role;
+function choose(role) {
+  chosen = role;
   document.getElementById('formTitle').textContent = `Sign in as ${LABEL[chosen]}`;
+  show('stepForm');
+}
+document.querySelectorAll('[data-role]').forEach(b => {
+  b.insertAdjacentHTML('beforeend', icon('right'));
+  b.addEventListener('click', () => choose(b.dataset.role));
+});
+// signin.html#Admin opens that form directly.
+if (Object.hasOwn(CHOICES, location.hash.slice(1))) choose(location.hash.slice(1));
+document.getElementById('sampleBtn').addEventListener('click', () => {
   form.email.value = CHOICES[chosen].email;
   form.password.value = SAMPLE_PASSWORD;
-  show('stepForm');
-  form.querySelector('button').focus();
-}));
+  form.requestSubmit();
+});
 
 form.addEventListener('submit', async e => {
   e.preventDefault();

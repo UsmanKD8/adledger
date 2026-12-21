@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in · AdLedger</title>
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+</head>
+<body>
+  <div class="auth-page">
+    <main class="auth-main">
+      <div class="auth-bar"><a class="brand" href="index.html"><img class="logo" src="assets/img/logo.svg" alt="">AdLedger</a><span class="theme-slot"></span></div>
+      <div class="auth-card">
+        <section id="stepRoles">
+          <h1 class="auth-title">Sign in</h1>
+          <p class="pick-label">Choose your type of account.</p>
+          <div class="choices">
+            <button type="button" class="choice" data-role="Customer"><span><b>Sign in as Customer</b><small>Your campaigns, leads and invoices</small></span></button>
+            <button type="button" class="choice" data-role="Admin"><span><b>Sign in as Admin</b><small>Agency staff: Admin, Manager and Sales</small></span></button>
+            <button type="button" class="choice" data-role="Developer"><span><b>Sign in as Dev</b><small>Database, transactions and diagrams</small></span></button>
+          </div>
+        </section>
+
+        <section id="stepForm" hidden>
+          <button type="button" class="back-link" data-go="stepRoles">← Back</button>
+          <h1 class="auth-title" id="formTitle">Sign in</h1>
+          <p class="pick-label">Enter the email and password of your account.</p>
+          <form id="loginForm">
+            <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+            <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+            <button class="btn btn-primary" type="submit">Sign in</button>
+          </form>
+          <div class="sample">
+            <p>Only looking around? Open the sample company.</p>
+            <button type="button" class="btn" id="sampleBtn">Use the sample account</button>
+          </div>
+        </section>
+        <p class="auth-switch">New here? <a href="signup.html">Create an account</a></p>
+      </div>
+    </main>
+    <aside class="auth-side"><h2>Every rupee of ad spend, followed to the sale it produced.</h2><img class="light-pic" src="assets/img/dashboard.webp" alt=""><img class="dark-pic" src="assets/img/dashboard-dark.webp" alt="" loading="lazy"></aside>
+  </div>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/mock-api.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/pages/login.js"></script>
+</body>
+</html>

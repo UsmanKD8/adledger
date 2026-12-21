@@ -4,6 +4,7 @@ UI.crudPage({
   title: 'Invoices',
   singular: 'Invoice',
   subtitle: 'Status is set by the database from the payments received',
+  rowLink: { label: 'View', href: i => `invoice.html?id=${Number(i.invoice_id)}` },
   fields: [
     { key: 'client_id', label: 'Client', ref: 'clients', required: true },
     { key: 'issue_date', label: 'Issue Date', type: 'date', required: true },

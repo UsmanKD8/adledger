@@ -2,8 +2,11 @@
 
 # MySQL error codes that mean "the data broke a rule" (shown to the user as 400).
 USER_ERROR_CODES = {
+    1205,  # waited too long for a row another user has locked
+    1213,  # deadlock: two users changed the same rows, MySQL stopped one
     1048,  # column cannot be null
     1062,  # duplicate entry (UNIQUE)
+    1406,  # text too long for the column
     1264,  # out of range value
     1265,  # data truncated (bad ENUM value)
     1292,  # incorrect date/number value
@@ -40,6 +43,10 @@ def friendly_message(error):
     message = str(error.args[1]) if len(error.args) > 1 else str(error)
     if code not in USER_ERROR_CODES:
         return f"The database is not available right now (error {code})"
+    if code in (1205, 1213):
+        return "Another user is changing the same record. Please try again"
+    if code == 1406:
+        return "One of the values is too long"
     if code == 1451:
         return "This record is used by other records, so it cannot be deleted"
     if code == 1452:

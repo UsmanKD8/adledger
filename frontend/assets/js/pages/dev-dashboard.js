@@ -10,6 +10,7 @@ UI.loadPage(async () => {
     <div class="page-head">
       <div><h1>Developer Dashboard</h1><p class="muted">Database and API health</p></div>
       <div class="page-actions">
+        <button type="button" class="btn" data-code="backend/app.py">Source code</button>
         <a class="btn" href="diagrams.html">ERD & DFD</a>
         <a class="btn btn-primary" href="transactions.html">Open Transaction Monitor</a>
       </div>

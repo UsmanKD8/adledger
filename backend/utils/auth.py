@@ -17,7 +17,8 @@ def current_user():
     if "user" not in g:
         user_id = session.get("user_id")
         g.user = user_id and query(
-            "SELECT user_id, full_name, email, role, client_id FROM agency_user WHERE user_id = %s",
+            "SELECT user_id, full_name, email, role, client_id FROM agency_user "
+            "WHERE user_id = %s AND status = 'Active'",
             (user_id,), one=True)
     return g.user
 

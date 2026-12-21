@@ -3,29 +3,64 @@
 const STAFF = ['Admin', 'Manager', 'Sales'];
 const TECHNICAL = ['Admin', 'Developer'];
 
+// 24 × 24 line icons.
+const ICONS = {
+  grid: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/>',
+  terminal: '<path d="M3 5h18v14H3zM7 10l3 2.5L7 15M12.5 15H16"/>',
+  chart: '<path d="M4 4v16h16M8 16v-4M12.5 16V8M17 16v-6"/>',
+  swap: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+  nodes: '<path d="M4 4h6v5H4zM14 15h6v5h-6zM7 9v8.5h7"/>',
+  building: '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>',
+  megaphone: '<path d="M4 10v4h3l9 5V5l-9 5zM8 14.5V19h3v-3M19 10v4"/>',
+  coins: '<path d="M12 5c4 0 7 1 7 2.5S16 10 12 10 5 9 5 7.500 8 5 12 5zM5 7.500v9C5 18 8 19 12 19s7-1 7-2.500v-9M5 12c0 1.500 3 2.500 7 2.500s7-1 7-2.500"/>',
+  check: '<path d="M4 4h16v16H4zM8 12l3 3 5-6"/>',
+  person: '<path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.500 20c.7-3.500 3.700-5 7.500-5s6.800 1.500 7.500 5"/>',
+  people: '<path d="M9 5a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7zM2.500 19c.6-3 3-4.500 6.500-4.500s5.900 1.500 6.500 4.500M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.800c1.900.6 3.100 2 3.500 4.200"/>',
+  phone: '<path d="M5 4h4l1.500 5L8 10.500c1 2.300 3.200 4.500 5.500 5.500L15 13.500l5 1.500v4c0 .6-.4 1-1 1C11 20 4 13 4 5c0-.6.4-1 1-1z"/>',
+  tag: '<path d="M4 4h8l8 8-8 8-8-8zM8 8h.01"/>',
+  file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+  card: '<path d="M3 6h18v12H3zM3 10h18M7 15h3"/>',
+  out: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  leave: '<path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/>',
+  tick: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
+  save: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16"/>',
+  print: '<path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+};
+const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+
 const NAV = [
-  { section: 'Overview', roles: [...STAFF, 'Developer', 'Customer'] },
-  { key: 'dashboard', label: 'Dashboard', icon: '▦', roles: STAFF },
-  { key: 'customer-dashboard', label: 'My Dashboard', icon: '▦', roles: ['Customer'] },
-  { key: 'dev-dashboard', label: 'Developer Dashboard', icon: '⌘', roles: TECHNICAL },
-  { key: 'reports', label: 'Attribution Reports', icon: '◔', roles: STAFF },
+  { section: 'Overview', roles: [...STAFF, 'Developer'] },
+  { key: 'dashboard', label: 'Dashboard', icon: 'grid', roles: STAFF },
+  { key: 'customer-dashboard', label: 'Overview', icon: 'grid', roles: ['Customer'] },
+  { key: 'my-campaigns', label: 'Campaigns', icon: 'megaphone', roles: ['Customer'] },
+  { key: 'my-leads', label: 'Leads', icon: 'person', roles: ['Customer'] },
+  { key: 'my-billing', label: 'Billing', icon: 'file', roles: ['Customer'] },
+  { key: 'my-tasks', label: 'Tasks', icon: 'check', roles: ['Customer'] },
+  { key: 'dev-dashboard', label: 'Developer Dashboard', icon: 'terminal', roles: TECHNICAL },
+  { key: 'reports', label: 'Attribution Reports', icon: 'chart', roles: STAFF },
   { section: 'Database', roles: TECHNICAL },
-  { key: 'transactions', label: 'Transaction Monitor', icon: '⇄', roles: TECHNICAL, newTab: true },
-  { key: 'diagrams', label: 'ERD & DFD', icon: '◇', roles: TECHNICAL },
+  { key: 'transactions', label: 'Transaction Monitor', icon: 'swap', roles: TECHNICAL, newTab: true },
+  { key: 'diagrams', label: 'ERD & DFD', icon: 'nodes', roles: TECHNICAL },
   { section: 'Marketing', roles: STAFF },
-  { key: 'clients', label: 'Clients', icon: '◉', roles: STAFF },
-  { key: 'campaigns', label: 'Campaigns', icon: '➤', roles: STAFF },
-  { key: 'ad-spend', label: 'Ad Spend', icon: '₨', roles: STAFF },
-  { key: 'deliverables', label: 'Deliverables', icon: '☑', roles: STAFF },
+  { key: 'clients', label: 'Clients', icon: 'building', roles: STAFF },
+  { key: 'campaigns', label: 'Campaigns', icon: 'megaphone', roles: STAFF },
+  { key: 'ad-spend', label: 'Ad Spend', icon: 'coins', roles: STAFF },
+  { key: 'deliverables', label: 'Deliverables', icon: 'check', roles: STAFF },
   { section: 'Sales', roles: STAFF },
-  { key: 'leads', label: 'Leads', icon: '☺', roles: STAFF },
-  { key: 'followups', label: 'Follow-ups', icon: '☎', roles: STAFF },
-  { key: 'sales', label: 'Sales', icon: '$', roles: STAFF },
+  { key: 'leads', label: 'Leads', icon: 'person', roles: STAFF },
+  { key: 'followups', label: 'Follow-ups', icon: 'phone', roles: STAFF },
+  { key: 'sales', label: 'Sales', icon: 'tag', roles: STAFF },
   { section: 'Billing', roles: STAFF },
-  { key: 'invoices', label: 'Invoices', icon: '▤', roles: STAFF },
-  { key: 'payments', label: 'Payments', icon: '✓', roles: STAFF },
+  { key: 'invoices', label: 'Invoices', icon: 'file', roles: STAFF },
+  { key: 'payments', label: 'Payments', icon: 'card', roles: STAFF },
   { section: 'Access', roles: STAFF },
-  { key: 'users', label: 'User Accounts', icon: '⚙', roles: STAFF },
+  { key: 'users', label: 'User Accounts', icon: 'people', roles: STAFF },
+  // Opened from the user menu or from a list, not from the sidebar.
+  { key: 'account', label: 'My account', roles: [...STAFF, 'Developer', 'Customer'], hidden: true },
+  { key: 'invoice', label: 'Invoice', roles: [...STAFF, 'Customer'], hidden: true },
 ];
 
 // The first page after signing in.
@@ -43,7 +78,7 @@ const Layout = {
   // fullScreen: the page gets its own screen without the sidebar.
   init(activeKey, { fullScreen = false } = {}) {
     const user = Session.get();
-    if (!user) { window.location.replace('../index.html'); throw new Error('Not logged in'); }
+    if (!user) { window.location.replace('../signin.html'); throw new Error('Not logged in'); }
     const nav = NAV.filter(n => n.roles.includes(user.role));
     if (!nav.some(n => n.key === activeKey)) {
       window.location.replace(homePage(user));
@@ -57,6 +92,7 @@ const Layout = {
           <span class="live" id="live"></span>
           <div class="user">
             <span>${UI.esc(user.full_name)} <small>(${UI.esc(user.role)})</small></span>
+            ${themeButton}
             <a class="btn btn-sm" href="${homePage(user)}">Back to the app</a>
           </div>
         </header>
@@ -67,20 +103,26 @@ const Layout = {
     document.body.innerHTML = `
       <div class="app">
         <aside class="sidebar">
-          <div class="brand"><img class="logo" src="../assets/img/logo.svg" alt="">${CONFIG.APP_NAME}</div>
-          <nav>${nav.map(n => n.section
+          <a class="brand" href="${homePage(user)}"><img class="logo" src="../assets/img/logo.svg" alt="">${CONFIG.APP_NAME}</a>
+          <nav>${nav.filter(n => !n.hidden).map(n => n.section
             ? `<div class="nav-section">${n.section}</div>`
-            : `<a href="${n.key}.html" ${n.newTab ? 'target="_blank" title="Opens in its own tab"' : ''} class="nav-link ${n.key === activeKey ? 'active' : ''}"><i>${n.icon}</i>${n.label}${n.newTab ? '<span class="new-tab">↗</span>' : ''}</a>`).join('')}
+            : `<a href="${n.key}.html" ${n.newTab ? 'target="_blank" title="Opens in its own tab"' : ''} class="nav-link ${n.key === activeKey ? 'active' : ''}">${icon(n.icon)}${n.label}${n.newTab ? `<span class="new-tab">${icon('out')}</span>` : ''}</a>`).join('')}
           </nav>
         </aside>
         <div class="main">
           <header class="topbar">
             <button class="icon-btn menu-btn" aria-label="Menu">☰</button>
-            <span class="muted">${CONFIG.USE_MOCK ? '<span class="badge badge-contacted" title="The database is offline, so sample data saved in this browser is shown">Demo mode · sample data</span>' : ''}</span>
-            <div class="user">
-              <span>${UI.esc(user.full_name)} <small class="muted">(${UI.esc(user.role)})</small></span>
-              <button class="btn btn-sm" id="logoutBtn">Logout</button>
-            </div>
+            <span>${CONFIG.USE_MOCK ? '<span class="badge badge-contacted" title="The database is offline, so data is saved only in this browser">Demo mode: saved in this browser only</span>' : ''}</span>
+            <div class="top-tools">${themeButton}<div class="user">
+              <button class="user-btn" id="userBtn" aria-label="Account menu" aria-expanded="false">
+                <span class="avatar">${UI.esc(user.full_name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span>
+                <span id="userName">${UI.esc(user.full_name)}<small>${UI.esc(user.role)}</small></span>${icon('down')}
+              </button>
+              <div class="menu" id="userMenu" hidden>
+                <a href="account.html">${icon('person')}My account</a>
+                <button id="logoutBtn">${icon('leave')}Sign out</button>
+              </div>
+            </div></div>
           </header>
           <main id="content" class="content"></main>
         </div>
@@ -91,6 +133,12 @@ const Layout = {
       document.body.classList.toggle('nav-open');
     });
     document.querySelector('.main').addEventListener('click', () => document.body.classList.remove('nav-open'));
+    const userBtn = document.getElementById('userBtn');
+    const menu = document.getElementById('userMenu');
+    const toggleMenu = open => { menu.hidden = !open; userBtn.setAttribute('aria-expanded', open); };
+    userBtn.addEventListener('click', e => { e.stopPropagation(); toggleMenu(menu.hidden); });
+    document.addEventListener('click', () => toggleMenu(false));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await API.logout();
       Session.clear();

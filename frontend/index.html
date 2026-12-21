@@ -3,54 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign in · AdLedger</title>
+  <title>AdLedger · Follow ad spend to revenue</title>
+  <meta name="description" content="AdLedger records ad spend, leads, sales, invoices and payments for marketing agencies and their clients, and shows which campaign paid off.">
+  <script src="assets/js/theme.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
 </head>
-<body>
-  <div class="auth-page">
-    <div class="auth-card">
-      <div class="brand"><img class="logo" src="assets/img/logo.svg" alt="">AdLedger</div>
-      <p class="muted">Campaign-to-Revenue Intelligence for marketing agencies</p>
-      <section id="stepStart">
-        <h1 class="auth-title">Welcome</h1>
-        <p class="pick-label">What would you like to do?</p>
-        <div class="choices two">
-          <button type="button" class="choice" data-go="stepRoles"><b>Sign in</b><small>I already have an account</small></button>
-          <a class="choice" href="signup.html"><b>Sign up</b><small>Create a new account</small></a>
-        </div>
-      </section>
-
-      <section id="stepRoles" hidden>
-        <button type="button" class="back-link" data-go="stepStart">← Back</button>
-        <h1 class="auth-title">Sign in</h1>
-        <p class="pick-label">Who are you?</p>
-        <div class="choices">
-          <button type="button" class="choice" data-role="Customer"><b>Sign in as Customer</b><small>Your company's campaigns, invoices and payments</small></button>
-          <button type="button" class="choice" data-role="Admin"><b>Sign in as Admin</b><small>The whole agency: clients, campaigns, billing, users</small></button>
-          <button type="button" class="choice" data-role="Developer"><b>Sign in as Dev</b><small>Database, transactions, ERD and DFD</small></button>
-        </div>
-      </section>
-
-      <section id="stepForm" hidden>
-        <button type="button" class="back-link" data-go="stepRoles">← Back</button>
-        <h1 class="auth-title" id="formTitle">Sign in</h1>
-        <p class="pick-label">The sample account is filled in. Press Sign in, or type your own account.</p>
-        <form id="loginForm">
-          <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
-          <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
-          <button class="btn btn-primary" type="submit">Sign in</button>
-        </form>
-      </section>
-      <p class="auth-switch" hidden>New here? <a href="signup.html">Create an account</a></p>
+<body class="site">
+  <header class="site-bar">
+    <div class="wrap-in">
+      <a class="brand" href="index.html"><img class="logo" src="assets/img/logo.svg" alt="">AdLedger</a>
+      <nav aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#who">Who uses it</a>
+        <a href="#records">Records</a>
+        <a href="demo.html">Project tour</a>
+      </nav>
+      <span class="theme-slot"></span>
+      <button type="button" class="btn source" data-code="">Source code</button>
+      <div class="acts" id="barActs">
+        <a class="btn" href="signin.html">Sign in</a>
+        <a class="btn btn-primary" href="signup.html">Sign up</a>
+      </div>
     </div>
-  </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap-in">
+        <div>
+          <h1>Know which ad campaign made the sale</h1>
+          <p>AdLedger keeps ad spend, leads, sales, invoices and payments in one place, for marketing agencies and the companies they work for. Each sale leads back to the campaign that paid for it.</p>
+          <div class="acts">
+            <a class="btn btn-lg" href="signup.html#Customer">Create a company account</a>
+            <a class="btn btn-lg line" href="signin.html">Sign in</a>
+          </div>
+        </div>
+        <figure class="shot"><img class="light-pic" src="assets/img/dashboard.webp" width="1366" height="820" alt="The AdLedger dashboard: key figures, and ad spend compared with revenue for each campaign"><img class="dark-pic" src="assets/img/dashboard-dark.webp" width="1366" height="820" alt="The AdLedger dashboard: key figures, and ad spend compared with revenue for each campaign" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <section class="band" id="how">
+      <div class="wrap-in">
+        <h2>One campaign, from first rupee to return</h2>
+        <p>Gadget Week is a TikTok campaign from the sample data. Spend, leads and sales are entered as they happen. AdLedger works out the rest.</p>
+        <ol class="trail">
+          <li><span>Ad spend</span><b>Rs 95,000</b><small>Recorded per day, with impressions and clicks</small></li>
+          <li><span>Leads</span><b>3</b><small>Each with a contact, a source and a status</small></li>
+          <li><span>Customers</span><b>2</b><small>A lead with a sale becomes Converted by itself</small></li>
+          <li><span>Revenue</span><b>Rs 205,000</b><small>Counted for the campaign that found the lead</small></li>
+          <li><span>Return on ad spend</span><b>2.16x</b><small>Rs 2.16 back for every rupee spent</small></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="band soft" id="who">
+      <div class="wrap-in">
+        <h2>Everyone sees their own part of the work</h2>
+        <p>The server checks every request, so a company can only ever open its own records.</p>
+        <div class="roles">
+          <div><h3>Customers</h3><ul><li>Run campaigns and record ad spend</li><li>Add leads and close sales</li><li>View, pay and print invoices</li></ul><a class="btn btn-primary" href="signup.html#Customer">Sign up as Customer</a></div>
+          <div><h3>Agency staff</h3><ul><li>Manage every client and campaign</li><li>Bill clients and follow late invoices</li><li>Approve accounts and set roles</li></ul><a class="btn" href="signin.html#Admin">Sign in as Admin</a></div>
+          <div><h3>Developers</h3><ul><li>Watch each database transaction, step by step</li><li>Study the ERD and data flow diagrams</li><li>Check tables, triggers and API routes</li></ul><a class="btn" href="signin.html#Developer">Sign in as Dev</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="records">
+      <div class="wrap-in split">
+        <div>
+          <h2>Records that stay right when many people work at once</h2>
+          <p>Every change is saved completely or not at all. Two people cannot pay the same balance twice, and nobody can overwrite a colleague's edit without seeing it first.</p>
+          <p>The transaction monitor shows each step as the database runs it.</p>
+        </div>
+        <img class="light-pic" src="assets/img/transactions.webp" width="1366" height="820" loading="lazy" alt="The transaction monitor: a change shown as a row of steps from BEGIN to COMMIT"><img class="dark-pic" src="assets/img/transactions-dark.webp" width="1366" height="820" loading="lazy" alt="The transaction monitor: a change shown as a row of steps from BEGIN to COMMIT">
+      </div>
+    </section>
+    <section class="band soft">
+      <div class="wrap-in tour-link">
+        <div><h2>See how it is built</h2><p>A guided tour of the frontend, the backend and the database. Follow one payment from the button to the table.</p></div>
+        <div class="head-actions"><a class="btn btn-primary btn-lg" href="demo.html">Open the project tour</a><button type="button" class="btn btn-lg" data-code="">Source code</button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap-in">
+      <span>AdLedger is a Database Systems project (CSC204) by Muhammad Usman Farooqi, Ashar Arshad and Rayyan Asif. Payments are for demonstration; no real money moves.</span>
+      <a href="demo.html">Project tour</a>
+    </div>
+  </footer>
   <script src="assets/js/config.js"></script>
-  <script src="assets/js/mock-data.js"></script>
-  <script src="assets/js/api.js"></script>
-  <script src="assets/js/mock-api.js"></script>
-  <script src="assets/js/ui.js"></script>
   <script src="assets/js/layout.js"></script>
-  <script src="assets/js/pages/login.js"></script>
+  <script src="assets/js/code.js"></script>
+  <script src="assets/js/pages/home.js"></script>
 </body>
 </html>

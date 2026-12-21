@@ -17,7 +17,7 @@ from db import query
 from resources import RESOURCES
 from utils.auth import STAFF, current_user, has_role, roles_required
 from utils.billing import lock_invoice, note_status, record_payment
-from utils.transaction import Transaction
+from utils.transaction import Transaction, check_unchanged
 
 bp = Blueprint("crud", __name__, url_prefix="/api")
 
@@ -128,11 +128,14 @@ def update_row(resource, row_id):
         abort(400, description="No data sent")
     if resource == "users" and row_id == current_user()["user_id"] and data.get("role", "Admin") != "Admin":
         abort(400, description="You cannot change your own role")
+    if resource == "users" and row_id == current_user()["user_id"] and data.get("status", "Active") != "Active":
+        abort(400, description="You cannot deactivate your own account")
 
     sets = ", ".join(f"{c} = %s" for c in data)
     table = res["table"].strip("`")
     with Transaction(f"Edit {res['label']}") as t:
         old = lock_row(t, res, row_id)
+        check_unchanged(old, raw.get("_before"))
         invoices = {}
         if resource == "payments":
             for invoice_id in sorted({int(old["invoice_id"]), int(data.get("invoice_id") or old["invoice_id"])}):

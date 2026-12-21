@@ -1,0 +1,1243 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3033" height="2046" viewBox="0 0 3033 2046"><rect width="100%" height="100%" fill="#fff"/><g font-family="Segoe UI,Arial,sans-serif"><text x="30" y="50" font-size="38" font-weight="700" fill="#1c2333">AdLedger – ER diagram, Chen notation</text><text x="30" y="2021" font-size="22" fill="#4a5268">Rectangle = entity · double rectangle = weak entity · diamond = relationship · oval = attribute · underlined = key · 1 and N = cardinality · foreign keys are shown as relationships · grey = log tables</text></g><g transform="translate(0,75)">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 1892.45)">
+<polygon fill="white" stroke="none" points="-4,4 -4,-1892.45 3028.83,-1892.45 3028.83,4 -4,4"/>
+<!-- client&#45;&#45;client_client_id -->
+<g id="edge1" class="edge">
+<title>client&#45;&#45;client_client_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M813.11,-1347.89C791.23,-1356.04 767.5,-1364.88 747.33,-1372.4"/>
+</g>
+<!-- client&#45;&#45;client_company_name -->
+<g id="edge2" class="edge">
+<title>client&#45;&#45;client_company_name</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M950.89,-1347.89C971.34,-1355.51 993.41,-1363.73 1012.68,-1370.91"/>
+</g>
+<!-- client&#45;&#45;client_contact_person -->
+<g id="edge3" class="edge">
+<title>client&#45;&#45;client_contact_person</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M813.11,-1296.56C792.46,-1288.87 770.15,-1280.56 750.74,-1273.33"/>
+</g>
+<!-- client&#45;&#45;client_email -->
+<g id="edge4" class="edge">
+<title>client&#45;&#45;client_email</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M950.89,-1296.56C972.76,-1288.41 996.5,-1279.57 1016.67,-1272.06"/>
+</g>
+<!-- client&#45;&#45;client_phone -->
+<g id="edge5" class="edge">
+<title>client&#45;&#45;client_phone</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M857.71,-1347.91C834.25,-1372.71 799.11,-1409.86 776.88,-1433.36"/>
+</g>
+<!-- client&#45;&#45;client_industry -->
+<g id="edge6" class="edge">
+<title>client&#45;&#45;client_industry</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M906.29,-1347.91C929.75,-1372.71 964.89,-1409.86 987.12,-1433.36"/>
+</g>
+<!-- client&#45;&#45;client_status -->
+<g id="edge7" class="edge">
+<title>client&#45;&#45;client_status</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M857.71,-1296.55C834.25,-1271.75 799.11,-1234.6 776.88,-1211.1"/>
+</g>
+<!-- client&#45;&#45;r0 -->
+<g id="edge73" class="edge">
+<title>client&#45;&#45;r0</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M964.97,-1322.23C1009.21,-1322.23 1063.51,-1322.23 1107.87,-1322.23"/>
+</g>
+<!-- client&#45;&#45;r3 -->
+<g id="edge79" class="edge">
+<title>client&#45;&#45;r3</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M799.03,-1322.23C754.79,-1322.23 700.49,-1322.23 656.13,-1322.23"/>
+</g>
+<!-- client&#45;&#45;r13 -->
+<g id="edge99" class="edge">
+<title>client&#45;&#45;r13</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M882,-1296.76C882,-1179.39 882,-690.08 882,-543.26"/>
+</g>
+<!-- agency_user&#45;&#45;agency_user_user_id -->
+<g id="edge8" class="edge">
+<title>agency_user&#45;&#45;agency_user_user_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-527.09C1410.43,-535.24 1386.7,-544.08 1366.53,-551.6"/>
+</g>
+<!-- agency_user&#45;&#45;agency_user_full_name -->
+<g id="edge9" class="edge">
+<title>agency_user&#45;&#45;agency_user_full_name</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-527.09C1591.96,-535.24 1615.7,-544.08 1635.87,-551.6"/>
+</g>
+<!-- agency_user&#45;&#45;agency_user_email -->
+<g id="edge10" class="edge">
+<title>agency_user&#45;&#45;agency_user_email</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-475.76C1410.43,-467.61 1386.7,-458.77 1366.53,-451.26"/>
+</g>
+<!-- agency_user&#45;&#45;agency_user_password_hash -->
+<g id="edge11" class="edge">
+<title>agency_user&#45;&#45;agency_user_password_hash</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-475.76C1590.74,-468.07 1613.05,-459.76 1632.46,-452.53"/>
+</g>
+<!-- agency_user&#45;&#45;agency_user_role -->
+<g id="edge12" class="edge">
+<title>agency_user&#45;&#45;agency_user_role</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1476.91,-527.11C1453.45,-551.91 1418.31,-589.06 1396.08,-612.56"/>
+</g>
+<!-- agency_user&#45;&#45;agency_user_status -->
+<g id="edge13" class="edge">
+<title>agency_user&#45;&#45;agency_user_status</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1525.49,-527.11C1548.95,-551.91 1584.09,-589.06 1606.32,-612.56"/>
+</g>
+<!-- agency_user&#45;&#45;agency_user_created_at -->
+<g id="edge14" class="edge">
+<title>agency_user&#45;&#45;agency_user_created_at</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1476.91,-475.75C1453.45,-450.95 1418.31,-413.8 1396.08,-390.3"/>
+</g>
+<!-- agency_user&#45;&#45;r9 -->
+<g id="edge91" class="edge">
+<title>agency_user&#45;&#45;r9</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1584.39,-501.43C1702.63,-501.43 1918.08,-501.43 2036.64,-501.43"/>
+</g>
+<!-- agency_user&#45;&#45;r10 -->
+<g id="edge93" class="edge">
+<title>agency_user&#45;&#45;r10</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1501.2,-527C1501.2,-561.49 1501.2,-623.34 1501.2,-664.68"/>
+</g>
+<!-- agency_user&#45;&#45;r11 -->
+<g id="edge95" class="edge">
+<title>agency_user&#45;&#45;r11</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1501.2,-475.85C1501.2,-441.37 1501.2,-379.52 1501.2,-338.17"/>
+</g>
+<!-- campaign&#45;&#45;campaign_campaign_id -->
+<g id="edge15" class="edge">
+<title>campaign&#45;&#45;campaign_campaign_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-1347.89C1410.84,-1355.89 1387.59,-1364.55 1367.66,-1371.98"/>
+</g>
+<!-- campaign&#45;&#45;campaign_campaign_name -->
+<g id="edge16" class="edge">
+<title>campaign&#45;&#45;campaign_campaign_name</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-1347.89C1590.44,-1355.47 1612.39,-1363.65 1631.6,-1370.81"/>
+</g>
+<!-- campaign&#45;&#45;campaign_platform -->
+<g id="edge17" class="edge">
+<title>campaign&#45;&#45;campaign_platform</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-1296.56C1410.43,-1288.41 1386.7,-1279.57 1366.53,-1272.06"/>
+</g>
+<!-- campaign&#45;&#45;campaign_objective -->
+<g id="edge18" class="edge">
+<title>campaign&#45;&#45;campaign_objective</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-1296.56C1591.96,-1288.41 1615.7,-1279.57 1635.87,-1272.06"/>
+</g>
+<!-- campaign&#45;&#45;campaign_start_date -->
+<g id="edge19" class="edge">
+<title>campaign&#45;&#45;campaign_start_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1476.91,-1347.91C1453.45,-1372.71 1418.31,-1409.86 1396.08,-1433.36"/>
+</g>
+<!-- campaign&#45;&#45;campaign_end_date -->
+<g id="edge20" class="edge">
+<title>campaign&#45;&#45;campaign_end_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1525.49,-1347.91C1548.95,-1372.71 1584.09,-1409.86 1606.32,-1433.36"/>
+</g>
+<!-- campaign&#45;&#45;campaign_budget -->
+<g id="edge21" class="edge">
+<title>campaign&#45;&#45;campaign_budget</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1476.91,-1296.55C1453.45,-1271.75 1418.31,-1234.6 1396.08,-1211.1"/>
+</g>
+<!-- campaign&#45;&#45;campaign_status -->
+<g id="edge22" class="edge">
+<title>campaign&#45;&#45;campaign_status</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1525.49,-1296.55C1548.95,-1271.75 1584.09,-1234.6 1606.32,-1211.1"/>
+</g>
+<!-- campaign&#45;&#45;r1 -->
+<g id="edge75" class="edge">
+<title>campaign&#45;&#45;r1</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1584.17,-1322.23C1628.41,-1322.23 1682.71,-1322.23 1727.07,-1322.23"/>
+</g>
+<!-- campaign&#45;&#45;r5 -->
+<g id="edge83" class="edge">
+<title>campaign&#45;&#45;r5</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1501.2,-1347.8C1501.2,-1382.29 1501.2,-1444.14 1501.2,-1485.48"/>
+</g>
+<!-- campaign&#45;&#45;r6 -->
+<g id="edge85" class="edge">
+<title>campaign&#45;&#45;r6</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1501.2,-1296.65C1501.2,-1262.17 1501.2,-1200.32 1501.2,-1158.97"/>
+</g>
+<!-- ad_spend&#45;&#45;ad_spend_spend_id -->
+<g id="edge23" class="edge">
+<title>ad_spend&#45;&#45;ad_spend_spend_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-1758.29C1410.43,-1766.44 1386.7,-1775.28 1366.53,-1782.8"/>
+</g>
+<!-- ad_spend&#45;&#45;ad_spend_spend_date -->
+<g id="edge24" class="edge">
+<title>ad_spend&#45;&#45;ad_spend_spend_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-1758.29C1591.96,-1766.44 1615.7,-1775.28 1635.87,-1782.8"/>
+</g>
+<!-- ad_spend&#45;&#45;ad_spend_amount -->
+<g id="edge25" class="edge">
+<title>ad_spend&#45;&#45;ad_spend_amount</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-1706.96C1410.43,-1698.81 1386.7,-1689.97 1366.53,-1682.46"/>
+</g>
+<!-- ad_spend&#45;&#45;ad_spend_impressions -->
+<g id="edge26" class="edge">
+<title>ad_spend&#45;&#45;ad_spend_impressions</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-1706.96C1591.96,-1698.81 1615.7,-1689.97 1635.87,-1682.46"/>
+</g>
+<!-- ad_spend&#45;&#45;ad_spend_clicks -->
+<g id="edge27" class="edge">
+<title>ad_spend&#45;&#45;ad_spend_clicks</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1476.91,-1758.31C1453.45,-1783.11 1418.31,-1820.26 1396.08,-1843.76"/>
+</g>
+<!-- lead&#45;&#45;lead_lead_id -->
+<g id="edge28" class="edge">
+<title>lead&#45;&#45;lead_lead_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2051.51,-1347.89C2029.63,-1356.04 2005.9,-1364.88 1985.73,-1372.4"/>
+</g>
+<!-- lead&#45;&#45;lead_lead_name -->
+<g id="edge29" class="edge">
+<title>lead&#45;&#45;lead_lead_name</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2189.29,-1347.89C2211.16,-1356.04 2234.9,-1364.88 2255.07,-1372.4"/>
+</g>
+<!-- lead&#45;&#45;lead_email -->
+<g id="edge30" class="edge">
+<title>lead&#45;&#45;lead_email</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2051.51,-1296.56C2029.63,-1288.41 2005.9,-1279.57 1985.73,-1272.06"/>
+</g>
+<!-- lead&#45;&#45;lead_phone -->
+<g id="edge31" class="edge">
+<title>lead&#45;&#45;lead_phone</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2189.29,-1296.56C2211.16,-1288.41 2234.9,-1279.57 2255.07,-1272.06"/>
+</g>
+<!-- lead&#45;&#45;lead_source -->
+<g id="edge32" class="edge">
+<title>lead&#45;&#45;lead_source</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2096.11,-1347.91C2072.65,-1372.71 2037.51,-1409.86 2015.28,-1433.36"/>
+</g>
+<!-- lead&#45;&#45;lead_lead_date -->
+<g id="edge33" class="edge">
+<title>lead&#45;&#45;lead_lead_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2144.69,-1347.91C2168.15,-1372.71 2203.29,-1409.86 2225.52,-1433.36"/>
+</g>
+<!-- lead&#45;&#45;lead_status -->
+<g id="edge34" class="edge">
+<title>lead&#45;&#45;lead_status</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2096.11,-1296.55C2072.65,-1271.75 2037.51,-1234.6 2015.28,-1211.1"/>
+</g>
+<!-- lead&#45;&#45;r2 -->
+<g id="edge77" class="edge">
+<title>lead&#45;&#45;r2</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M2203.37,-1322.23C2247.61,-1322.23 2301.91,-1322.23 2346.27,-1322.23"/>
+</g>
+<!-- lead&#45;&#45;r7 -->
+<g id="edge87" class="edge">
+<title>lead&#45;&#45;r7</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M2120.4,-1347.8C2120.4,-1382.29 2120.4,-1444.14 2120.4,-1485.48"/>
+</g>
+<!-- lead&#45;&#45;r8 -->
+<g id="edge89" class="edge">
+<title>lead&#45;&#45;r8</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M2120.4,-1296.65C2120.4,-1262.17 2120.4,-1200.32 2120.4,-1158.97"/>
+</g>
+<!-- lead_followup&#45;&#45;lead_followup_followup_id -->
+<g id="edge35" class="edge">
+<title>lead_followup&#45;&#45;lead_followup_followup_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2051.51,-937.49C2029.74,-945.6 2006.12,-954.4 1986.01,-961.89"/>
+</g>
+<!-- lead_followup&#45;&#45;lead_followup_followup_date -->
+<g id="edge36" class="edge">
+<title>lead_followup&#45;&#45;lead_followup_followup_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2189.29,-937.49C2210.25,-945.3 2232.91,-953.74 2252.52,-961.05"/>
+</g>
+<!-- lead_followup&#45;&#45;lead_followup_method -->
+<g id="edge37" class="edge">
+<title>lead_followup&#45;&#45;lead_followup_method</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2051.51,-886.16C2029.63,-878.01 2005.9,-869.17 1985.73,-861.66"/>
+</g>
+<!-- lead_followup&#45;&#45;lead_followup_notes -->
+<g id="edge38" class="edge">
+<title>lead_followup&#45;&#45;lead_followup_notes</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2189.29,-886.16C2211.16,-878.01 2234.9,-869.17 2255.07,-861.66"/>
+</g>
+<!-- lead_followup&#45;&#45;lead_followup_outcome -->
+<g id="edge39" class="edge">
+<title>lead_followup&#45;&#45;lead_followup_outcome</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2096.11,-937.51C2072.65,-962.31 2037.51,-999.46 2015.28,-1022.96"/>
+</g>
+<!-- sale&#45;&#45;sale_sale_id -->
+<g id="edge40" class="edge">
+<title>sale&#45;&#45;sale_sale_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2670.71,-1347.89C2648.83,-1356.04 2625.1,-1364.88 2604.93,-1372.4"/>
+</g>
+<!-- sale&#45;&#45;sale_sale_date -->
+<g id="edge41" class="edge">
+<title>sale&#45;&#45;sale_sale_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2808.49,-1347.89C2830.36,-1356.04 2854.1,-1364.88 2874.27,-1372.4"/>
+</g>
+<!-- sale&#45;&#45;sale_sale_amount -->
+<g id="edge42" class="edge">
+<title>sale&#45;&#45;sale_sale_amount</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2670.71,-1296.56C2649.04,-1288.49 2625.54,-1279.74 2605.5,-1272.27"/>
+</g>
+<!-- sale&#45;&#45;sale_product_service -->
+<g id="edge43" class="edge">
+<title>sale&#45;&#45;sale_product_service</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2808.49,-1296.56C2828.94,-1288.94 2851.01,-1280.72 2870.28,-1273.54"/>
+</g>
+<!-- invoice&#45;&#45;invoice_invoice_id -->
+<g id="edge44" class="edge">
+<title>invoice&#45;&#45;invoice_invoice_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M193.91,-1347.89C172.03,-1356.04 148.3,-1364.88 128.13,-1372.4"/>
+</g>
+<!-- invoice&#45;&#45;invoice_issue_date -->
+<g id="edge45" class="edge">
+<title>invoice&#45;&#45;invoice_issue_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M331.69,-1347.89C353.56,-1356.04 377.3,-1364.88 397.47,-1372.4"/>
+</g>
+<!-- invoice&#45;&#45;invoice_due_date -->
+<g id="edge46" class="edge">
+<title>invoice&#45;&#45;invoice_due_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M193.91,-1296.56C172.03,-1288.41 148.3,-1279.57 128.13,-1272.06"/>
+</g>
+<!-- invoice&#45;&#45;invoice_total_amount -->
+<g id="edge47" class="edge">
+<title>invoice&#45;&#45;invoice_total_amount</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M331.69,-1296.56C353.06,-1288.6 376.19,-1279.98 396.05,-1272.58"/>
+</g>
+<!-- invoice&#45;&#45;invoice_status -->
+<g id="edge48" class="edge">
+<title>invoice&#45;&#45;invoice_status</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M238.51,-1347.91C215.05,-1372.71 179.91,-1409.86 157.68,-1433.36"/>
+</g>
+<!-- invoice&#45;&#45;r4 -->
+<g id="edge81" class="edge">
+<title>invoice&#45;&#45;r4</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M262.8,-1296.65C262.8,-1262.17 262.8,-1200.32 262.8,-1158.97"/>
+</g>
+<!-- payment&#45;&#45;payment_payment_id -->
+<g id="edge49" class="edge">
+<title>payment&#45;&#45;payment_payment_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M193.91,-937.49C172.03,-945.64 148.3,-954.48 128.13,-962"/>
+</g>
+<!-- payment&#45;&#45;payment_payment_date -->
+<g id="edge50" class="edge">
+<title>payment&#45;&#45;payment_payment_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M331.69,-937.49C352.75,-945.34 375.53,-953.83 395.2,-961.15"/>
+</g>
+<!-- payment&#45;&#45;payment_amount -->
+<g id="edge51" class="edge">
+<title>payment&#45;&#45;payment_amount</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M193.91,-886.16C172.03,-878.01 148.3,-869.17 128.13,-861.66"/>
+</g>
+<!-- payment&#45;&#45;payment_payment_method -->
+<g id="edge52" class="edge">
+<title>payment&#45;&#45;payment_payment_method</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M331.69,-886.16C351.84,-878.66 373.56,-870.57 392.62,-863.46"/>
+</g>
+<!-- deliverable&#45;&#45;deliverable_deliverable_id -->
+<g id="edge53" class="edge">
+<title>deliverable&#45;&#45;deliverable_deliverable_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-937.49C1411.35,-945.3 1388.69,-953.74 1369.08,-961.05"/>
+</g>
+<!-- deliverable&#45;&#45;deliverable_title -->
+<g id="edge54" class="edge">
+<title>deliverable&#45;&#45;deliverable_title</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-937.49C1591.96,-945.64 1615.7,-954.48 1635.87,-962"/>
+</g>
+<!-- deliverable&#45;&#45;deliverable_due_date -->
+<g id="edge55" class="edge">
+<title>deliverable&#45;&#45;deliverable_due_date</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-886.16C1410.43,-878.01 1386.7,-869.17 1366.53,-861.66"/>
+</g>
+<!-- deliverable&#45;&#45;deliverable_status -->
+<g id="edge56" class="edge">
+<title>deliverable&#45;&#45;deliverable_status</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-886.16C1591.96,-878.01 1615.7,-869.17 1635.87,-861.66"/>
+</g>
+<!-- lead_status_log&#45;&#45;lead_status_log_log_id -->
+<g id="edge57" class="edge">
+<title>lead_status_log&#45;&#45;lead_status_log_log_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2051.51,-1758.29C2029.63,-1766.44 2005.9,-1775.28 1985.73,-1782.8"/>
+</g>
+<!-- lead_status_log&#45;&#45;lead_status_log_old_status -->
+<g id="edge58" class="edge">
+<title>lead_status_log&#45;&#45;lead_status_log_old_status</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2189.29,-1758.29C2211.16,-1766.44 2234.9,-1775.28 2255.07,-1782.8"/>
+</g>
+<!-- lead_status_log&#45;&#45;lead_status_log_new_status -->
+<g id="edge59" class="edge">
+<title>lead_status_log&#45;&#45;lead_status_log_new_status</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2051.51,-1706.96C2029.63,-1698.81 2005.9,-1689.97 1985.73,-1682.46"/>
+</g>
+<!-- lead_status_log&#45;&#45;lead_status_log_changed_at -->
+<g id="edge60" class="edge">
+<title>lead_status_log&#45;&#45;lead_status_log_changed_at</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2189.29,-1706.96C2211.16,-1698.81 2234.9,-1689.97 2255.07,-1682.46"/>
+</g>
+<!-- transaction_log&#45;&#45;transaction_log_txn_id -->
+<g id="edge61" class="edge">
+<title>transaction_log&#45;&#45;transaction_log_txn_id</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-116.69C1410.43,-124.84 1386.7,-133.68 1366.53,-141.2"/>
+</g>
+<!-- transaction_log&#45;&#45;transaction_log_txn_name -->
+<g id="edge62" class="edge">
+<title>transaction_log&#45;&#45;transaction_log_txn_name</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-116.69C1591.96,-124.84 1615.7,-133.68 1635.87,-141.2"/>
+</g>
+<!-- transaction_log&#45;&#45;transaction_log_status -->
+<g id="edge63" class="edge">
+<title>transaction_log&#45;&#45;transaction_log_status</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1432.31,-65.36C1410.43,-57.21 1386.7,-48.37 1366.53,-40.86"/>
+</g>
+<!-- transaction_log&#45;&#45;transaction_log_started_at -->
+<g id="edge64" class="edge">
+<title>transaction_log&#45;&#45;transaction_log_started_at</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1570.09,-65.36C1591.96,-57.21 1615.7,-48.37 1635.87,-40.86"/>
+</g>
+<!-- transaction_log&#45;&#45;transaction_log_duration_ms -->
+<g id="edge65" class="edge">
+<title>transaction_log&#45;&#45;transaction_log_duration_ms</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1476.91,-116.71C1453.45,-141.51 1418.31,-178.66 1396.08,-202.16"/>
+</g>
+<!-- transaction_log&#45;&#45;transaction_log_error_message -->
+<g id="edge66" class="edge">
+<title>transaction_log&#45;&#45;transaction_log_error_message</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M1525.49,-116.71C1548.81,-141.35 1583.67,-178.2 1605.91,-201.73"/>
+</g>
+<!-- transaction_log&#45;&#45;r12 -->
+<g id="edge97" class="edge">
+<title>transaction_log&#45;&#45;r12</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1584.17,-91.03C1625.45,-91.03 1675.5,-91.03 1718.05,-91.03"/>
+</g>
+<!-- transaction_step&#45;&#45;transaction_step_step_no -->
+<g id="edge67" class="edge">
+<title>transaction_step&#45;&#45;transaction_step_step_no</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2040.94,-120.63C2022.14,-127.64 2002.63,-134.9 1985.66,-141.23"/>
+</g>
+<!-- transaction_step&#45;&#45;transaction_step_action -->
+<g id="edge68" class="edge">
+<title>transaction_step&#45;&#45;transaction_step_action</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2199.86,-120.63C2218.66,-127.64 2238.17,-134.9 2255.14,-141.23"/>
+</g>
+<!-- transaction_step&#45;&#45;transaction_step_table_name -->
+<g id="edge69" class="edge">
+<title>transaction_step&#45;&#45;transaction_step_table_name</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2040.94,-61.42C2022.14,-54.42 2002.63,-47.15 1985.66,-40.83"/>
+</g>
+<!-- transaction_step&#45;&#45;transaction_step_detail -->
+<g id="edge70" class="edge">
+<title>transaction_step&#45;&#45;transaction_step_detail</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2199.86,-61.42C2218.66,-54.42 2238.17,-47.15 2255.14,-40.83"/>
+</g>
+<!-- transaction_step&#45;&#45;transaction_step_sql_text -->
+<g id="edge71" class="edge">
+<title>transaction_step&#45;&#45;transaction_step_sql_text</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2092.44,-120.59C2069.09,-145.27 2036.33,-179.9 2015.24,-202.2"/>
+</g>
+<!-- transaction_step&#45;&#45;transaction_step_result -->
+<g id="edge72" class="edge">
+<title>transaction_step&#45;&#45;transaction_step_result</title>
+<path fill="none" stroke="#aab1c2" stroke-width="1.2" d="M2148.36,-120.59C2171.71,-145.27 2204.47,-179.9 2225.56,-202.2"/>
+</g>
+<!-- r0&#45;&#45;campaign -->
+<g id="edge74" class="edge">
+<title>r0&#45;&#45;campaign</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1275.38,-1322.23C1319.7,-1322.23 1373.94,-1322.23 1418.16,-1322.23"/>
+</g>
+<!-- r1&#45;&#45;lead -->
+<g id="edge76" class="edge">
+<title>r1&#45;&#45;lead</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1894.58,-1322.23C1938.9,-1322.23 1993.14,-1322.23 2037.36,-1322.23"/>
+</g>
+<!-- r2&#45;&#45;sale -->
+<g id="edge78" class="edge">
+<title>r2&#45;&#45;sale</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M2513.78,-1322.23C2558.1,-1322.23 2612.34,-1322.23 2656.56,-1322.23"/>
+</g>
+<!-- r3&#45;&#45;invoice -->
+<g id="edge80" class="edge">
+<title>r3&#45;&#45;invoice</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M488.62,-1322.23C444.3,-1322.23 390.06,-1322.23 345.84,-1322.23"/>
+</g>
+<!-- r4&#45;&#45;payment -->
+<g id="edge82" class="edge">
+<title>r4&#45;&#45;payment</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M262.8,-1075.5C262.8,-1034.16 262.8,-972.02 262.8,-937.42"/>
+</g>
+<!-- r5&#45;&#45;ad_spend -->
+<g id="edge84" class="edge">
+<title>r5&#45;&#45;ad_spend</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1501.2,-1568.95C1501.2,-1610.29 1501.2,-1672.43 1501.2,-1707.04"/>
+</g>
+<!-- r6&#45;&#45;deliverable -->
+<g id="edge86" class="edge">
+<title>r6&#45;&#45;deliverable</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1501.2,-1075.5C1501.2,-1034.16 1501.2,-972.02 1501.2,-937.42"/>
+</g>
+<!-- r7&#45;&#45;lead_status_log -->
+<g id="edge88" class="edge">
+<title>r7&#45;&#45;lead_status_log</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M2120.4,-1568.95C2120.4,-1610.29 2120.4,-1672.43 2120.4,-1707.04"/>
+</g>
+<!-- r8&#45;&#45;lead_followup -->
+<g id="edge90" class="edge">
+<title>r8&#45;&#45;lead_followup</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M2120.4,-1075.5C2120.4,-1034.16 2120.4,-972.02 2120.4,-937.42"/>
+</g>
+<!-- r9&#45;&#45;lead_followup -->
+<g id="edge92" class="edge">
+<title>r9&#45;&#45;lead_followup</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M2120.4,-543.04C2120.4,-627.61 2120.4,-817.37 2120.4,-886.24"/>
+</g>
+<!-- r10&#45;&#45;deliverable -->
+<g id="edge94" class="edge">
+<title>r10&#45;&#45;deliverable</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1501.2,-748.15C1501.2,-789.49 1501.2,-851.63 1501.2,-886.24"/>
+</g>
+<!-- r11&#45;&#45;transaction_log -->
+<g id="edge96" class="edge">
+<title>r11&#45;&#45;transaction_log</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1501.2,-254.7C1501.2,-213.36 1501.2,-151.22 1501.2,-116.62"/>
+</g>
+<!-- r12&#45;&#45;transaction_step -->
+<g id="edge98" class="edge">
+<title>r12&#45;&#45;transaction_step</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1903.27,-89.03C1943.36,-89.03 1990.15,-89.03 2030,-89.03"/>
+<path fill="none" stroke="none" stroke-width="1.5" d="M1903.27,-91.03C1943.36,-91.03 1990.15,-91.03 2030,-91.03"/>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M1903.27,-93.03C1943.36,-93.03 1990.15,-93.03 2030,-93.03"/>
+</g>
+<!-- r13&#45;&#45;agency_user -->
+<g id="edge100" class="edge">
+<title>r13&#45;&#45;agency_user</title>
+<path fill="none" stroke="#4a5268" stroke-width="1.5" d="M965.83,-501.43C1084.44,-501.43 1299.93,-501.43 1418.12,-501.43"/>
+</g>
+<!-- client -->
+<g id="node1" class="node">
+<title>client</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="964.8,-1347.43 799.2,-1347.43 799.2,-1297.03 964.8,-1297.03 964.8,-1347.43"/>
+<text xml:space="preserve" text-anchor="middle" x="882" y="-1315.03" font-family="Segoe UI,Arial" font-size="24.00" fill="white">client</text>
+</g>
+<!-- client_client_id -->
+<g id="node2" class="node">
+<title>client_client_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="698.4" cy="-1390.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="663.41" y="-1385.63" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">client_id</text>
+</g>
+<!-- client_company_name -->
+<g id="node3" class="node">
+<title>client_company_name</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1065.6" cy="-1390.63" rx="100.85" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1002.29" y="-1382.63" font-family="Segoe UI,Arial" font-size="20.00">company_name</text>
+</g>
+<!-- client_contact_person -->
+<g id="node4" class="node">
+<title>client_contact_person</title>
+<ellipse fill="white" stroke="#8b93a8" cx="698.4" cy="-1253.83" rx="96.92" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="637.87" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">contact_person</text>
+</g>
+<!-- client_email -->
+<g id="node5" class="node">
+<title>client_email</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1065.6" cy="-1253.83" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1043.39" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">email</text>
+</g>
+<!-- client_phone -->
+<g id="node6" class="node">
+<title>client_phone</title>
+<ellipse fill="white" stroke="#8b93a8" cx="756" cy="-1455.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="731.56" y="-1447.43" font-family="Segoe UI,Arial" font-size="20.00">phone</text>
+</g>
+<!-- client_industry -->
+<g id="node7" class="node">
+<title>client_industry</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1008" cy="-1455.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="975.22" y="-1447.43" font-family="Segoe UI,Arial" font-size="20.00">industry</text>
+</g>
+<!-- client_status -->
+<g id="node8" class="node">
+<title>client_status</title>
+<ellipse fill="white" stroke="#8b93a8" cx="756" cy="-1189.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="733.22" y="-1181.03" font-family="Segoe UI,Arial" font-size="20.00">status</text>
+</g>
+<!-- agency_user -->
+<g id="node9" class="node">
+<title>agency_user</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="1584,-526.63 1418.4,-526.63 1418.4,-476.23 1584,-476.23 1584,-526.63"/>
+<text xml:space="preserve" text-anchor="middle" x="1501.2" y="-494.23" font-family="Segoe UI,Arial" font-size="24.00" fill="white">agency_user</text>
+</g>
+<!-- agency_user_user_id -->
+<g id="node10" class="node">
+<title>agency_user_user_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="1317.6" cy="-569.83" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1288.16" y="-564.83" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">user_id</text>
+</g>
+<!-- agency_user_full_name -->
+<g id="node11" class="node">
+<title>agency_user_full_name</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-569.83" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1644.26" y="-561.83" font-family="Segoe UI,Arial" font-size="20.00">full_name</text>
+</g>
+<!-- agency_user_email -->
+<g id="node12" class="node">
+<title>agency_user_email</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1317.6" cy="-433.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1295.39" y="-425.03" font-family="Segoe UI,Arial" font-size="20.00">email</text>
+</g>
+<!-- agency_user_password_hash -->
+<g id="node13" class="node">
+<title>agency_user_password_hash</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-433.03" rx="97.73" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1623.7" y="-425.03" font-family="Segoe UI,Arial" font-size="20.00">password_hash</text>
+</g>
+<!-- agency_user_role -->
+<g id="node14" class="node">
+<title>agency_user_role</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1375.2" cy="-634.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1359.65" y="-626.63" font-family="Segoe UI,Arial" font-size="20.00">role</text>
+</g>
+<!-- agency_user_status -->
+<g id="node15" class="node">
+<title>agency_user_status</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1627.2" cy="-634.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1604.42" y="-626.63" font-family="Segoe UI,Arial" font-size="20.00">status</text>
+</g>
+<!-- agency_user_created_at -->
+<g id="node16" class="node">
+<title>agency_user_created_at</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1375.2" cy="-368.23" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1334.12" y="-360.23" font-family="Segoe UI,Arial" font-size="20.00">created_at</text>
+</g>
+<!-- campaign -->
+<g id="node17" class="node">
+<title>campaign</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="1584,-1347.43 1418.4,-1347.43 1418.4,-1297.03 1584,-1297.03 1584,-1347.43"/>
+<text xml:space="preserve" text-anchor="middle" x="1501.2" y="-1315.03" font-family="Segoe UI,Arial" font-size="24.00" fill="white">campaign</text>
+</g>
+<!-- campaign_campaign_id -->
+<g id="node18" class="node">
+<title>campaign_campaign_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="1317.6" cy="-1390.63" rx="84.36" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1265.95" y="-1385.63" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">campaign_id</text>
+</g>
+<!-- campaign_campaign_name -->
+<g id="node19" class="node">
+<title>campaign_campaign_name</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-1390.63" rx="103.98" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1619.27" y="-1382.63" font-family="Segoe UI,Arial" font-size="20.00">campaign_name</text>
+</g>
+<!-- campaign_platform -->
+<g id="node20" class="node">
+<title>campaign_platform</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1317.6" cy="-1253.83" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1283.17" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">platform</text>
+</g>
+<!-- campaign_objective -->
+<g id="node21" class="node">
+<title>campaign_objective</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-1253.83" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1648.15" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">objective</text>
+</g>
+<!-- campaign_start_date -->
+<g id="node22" class="node">
+<title>campaign_start_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1375.2" cy="-1455.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1336.33" y="-1447.43" font-family="Segoe UI,Arial" font-size="20.00">start_date</text>
+</g>
+<!-- campaign_end_date -->
+<g id="node23" class="node">
+<title>campaign_end_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1627.2" cy="-1455.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1591.11" y="-1447.43" font-family="Segoe UI,Arial" font-size="20.00">end_date</text>
+</g>
+<!-- campaign_budget -->
+<g id="node24" class="node">
+<title>campaign_budget</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1375.2" cy="-1189.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1347.98" y="-1181.03" font-family="Segoe UI,Arial" font-size="20.00">budget</text>
+</g>
+<!-- campaign_status -->
+<g id="node25" class="node">
+<title>campaign_status</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1627.2" cy="-1189.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1604.42" y="-1181.03" font-family="Segoe UI,Arial" font-size="20.00">status</text>
+</g>
+<!-- ad_spend -->
+<g id="node26" class="node">
+<title>ad_spend</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="1584,-1757.83 1418.4,-1757.83 1418.4,-1707.43 1584,-1707.43 1584,-1757.83"/>
+<text xml:space="preserve" text-anchor="middle" x="1501.2" y="-1725.43" font-family="Segoe UI,Arial" font-size="24.00" fill="white">ad_spend</text>
+</g>
+<!-- ad_spend_spend_id -->
+<g id="node27" class="node">
+<title>ad_spend_spend_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="1317.6" cy="-1801.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1281.49" y="-1796.03" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">spend_id</text>
+</g>
+<!-- ad_spend_spend_date -->
+<g id="node28" class="node">
+<title>ad_spend_spend_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-1801.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1639.81" y="-1793.03" font-family="Segoe UI,Arial" font-size="20.00">spend_date</text>
+</g>
+<!-- ad_spend_amount -->
+<g id="node29" class="node">
+<title>ad_spend_amount</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1317.6" cy="-1664.23" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1287.6" y="-1656.23" font-family="Segoe UI,Arial" font-size="20.00">amount</text>
+</g>
+<!-- ad_spend_impressions -->
+<g id="node30" class="node">
+<title>ad_spend_impressions</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-1664.23" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1637.02" y="-1656.23" font-family="Segoe UI,Arial" font-size="20.00">impressions</text>
+</g>
+<!-- ad_spend_clicks -->
+<g id="node31" class="node">
+<title>ad_spend_clicks</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1375.2" cy="-1865.83" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1351.87" y="-1857.83" font-family="Segoe UI,Arial" font-size="20.00">clicks</text>
+</g>
+<!-- lead -->
+<g id="node32" class="node">
+<title>lead</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="2203.2,-1347.43 2037.6,-1347.43 2037.6,-1297.03 2203.2,-1297.03 2203.2,-1347.43"/>
+<text xml:space="preserve" text-anchor="middle" x="2120.4" y="-1315.03" font-family="Segoe UI,Arial" font-size="24.00" fill="white">lead</text>
+</g>
+<!-- lead_lead_id -->
+<g id="node33" class="node">
+<title>lead_lead_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="1936.8" cy="-1390.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1907.37" y="-1385.63" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">lead_id</text>
+</g>
+<!-- lead_lead_name -->
+<g id="node34" class="node">
+<title>lead_lead_name</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2304" cy="-1390.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2260.69" y="-1382.63" font-family="Segoe UI,Arial" font-size="20.00">lead_name</text>
+</g>
+<!-- lead_email -->
+<g id="node35" class="node">
+<title>lead_email</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1936.8" cy="-1253.83" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1914.59" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">email</text>
+</g>
+<!-- lead_phone -->
+<g id="node36" class="node">
+<title>lead_phone</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2304" cy="-1253.83" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2279.56" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">phone</text>
+</g>
+<!-- lead_source -->
+<g id="node37" class="node">
+<title>lead_source</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1994.4" cy="-1455.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1968.3" y="-1447.43" font-family="Segoe UI,Arial" font-size="20.00">source</text>
+</g>
+<!-- lead_lead_date -->
+<g id="node38" class="node">
+<title>lead_lead_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2246.4" cy="-1455.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2208.09" y="-1447.43" font-family="Segoe UI,Arial" font-size="20.00">lead_date</text>
+</g>
+<!-- lead_status -->
+<g id="node39" class="node">
+<title>lead_status</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1994.4" cy="-1189.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1971.62" y="-1181.03" font-family="Segoe UI,Arial" font-size="20.00">status</text>
+</g>
+<!-- lead_followup -->
+<g id="node40" class="node">
+<title>lead_followup</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="2203.2,-937.03 2037.6,-937.03 2037.6,-886.63 2203.2,-886.63 2203.2,-937.03"/>
+<text xml:space="preserve" text-anchor="middle" x="2120.4" y="-904.63" font-family="Segoe UI,Arial" font-size="24.00" fill="white">lead_followup</text>
+</g>
+<!-- lead_followup_followup_id -->
+<g id="node41" class="node">
+<title>lead_followup_followup_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="1936.8" cy="-980.23" rx="80.45" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1887.91" y="-975.23" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">followup_id</text>
+</g>
+<!-- lead_followup_followup_date -->
+<g id="node42" class="node">
+<title>lead_followup_followup_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2304" cy="-980.23" rx="93" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2246.24" y="-972.23" font-family="Segoe UI,Arial" font-size="20.00">followup_date</text>
+</g>
+<!-- lead_followup_method -->
+<g id="node43" class="node">
+<title>lead_followup_method</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1936.8" cy="-843.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1906.8" y="-835.43" font-family="Segoe UI,Arial" font-size="20.00">method</text>
+</g>
+<!-- lead_followup_notes -->
+<g id="node44" class="node">
+<title>lead_followup_notes</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2304" cy="-843.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2282.89" y="-835.43" font-family="Segoe UI,Arial" font-size="20.00">notes</text>
+</g>
+<!-- lead_followup_outcome -->
+<g id="node45" class="node">
+<title>lead_followup_outcome</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1994.4" cy="-1045.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1959.97" y="-1037.03" font-family="Segoe UI,Arial" font-size="20.00">outcome</text>
+</g>
+<!-- sale -->
+<g id="node46" class="node">
+<title>sale</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="2822.4,-1347.43 2656.8,-1347.43 2656.8,-1297.03 2822.4,-1297.03 2822.4,-1347.43"/>
+<text xml:space="preserve" text-anchor="middle" x="2739.6" y="-1315.03" font-family="Segoe UI,Arial" font-size="24.00" fill="white">sale</text>
+</g>
+<!-- sale_sale_id -->
+<g id="node47" class="node">
+<title>sale_sale_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="2556" cy="-1390.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2527.67" y="-1385.63" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">sale_id</text>
+</g>
+<!-- sale_sale_date -->
+<g id="node48" class="node">
+<title>sale_sale_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2923.2" cy="-1390.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2886" y="-1382.63" font-family="Segoe UI,Arial" font-size="20.00">sale_date</text>
+</g>
+<!-- sale_sale_amount -->
+<g id="node49" class="node">
+<title>sale_sale_amount</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2556" cy="-1253.83" rx="82.79" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2505.46" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">sale_amount</text>
+</g>
+<!-- sale_product_service -->
+<g id="node50" class="node">
+<title>sale_product_service</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2923.2" cy="-1253.83" rx="101.63" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2859.34" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">product_service</text>
+</g>
+<!-- invoice -->
+<g id="node51" class="node">
+<title>invoice</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="345.6,-1347.43 180,-1347.43 180,-1297.03 345.6,-1297.03 345.6,-1347.43"/>
+<text xml:space="preserve" text-anchor="middle" x="262.8" y="-1315.03" font-family="Segoe UI,Arial" font-size="24.00" fill="white">invoice</text>
+</g>
+<!-- invoice_invoice_id -->
+<g id="node52" class="node">
+<title>invoice_invoice_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="79.2" cy="-1390.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="36.99" y="-1385.63" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">invoice_id</text>
+</g>
+<!-- invoice_issue_date -->
+<g id="node53" class="node">
+<title>invoice_issue_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="446.4" cy="-1390.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="404.74" y="-1382.63" font-family="Segoe UI,Arial" font-size="20.00">issue_date</text>
+</g>
+<!-- invoice_due_date -->
+<g id="node54" class="node">
+<title>invoice_due_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="79.2" cy="-1253.83" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="43.11" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">due_date</text>
+</g>
+<!-- invoice_total_amount -->
+<g id="node55" class="node">
+<title>invoice_total_amount</title>
+<ellipse fill="white" stroke="#8b93a8" cx="446.4" cy="-1253.83" rx="85.94" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="393.63" y="-1245.83" font-family="Segoe UI,Arial" font-size="20.00">total_amount</text>
+</g>
+<!-- invoice_status -->
+<g id="node56" class="node">
+<title>invoice_status</title>
+<ellipse fill="white" stroke="#8b93a8" cx="136.8" cy="-1455.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="114.02" y="-1447.43" font-family="Segoe UI,Arial" font-size="20.00">status</text>
+</g>
+<!-- payment -->
+<g id="node57" class="node">
+<title>payment</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="345.6,-937.03 180,-937.03 180,-886.63 345.6,-886.63 345.6,-937.03"/>
+<text xml:space="preserve" text-anchor="middle" x="262.8" y="-904.63" font-family="Segoe UI,Arial" font-size="24.00" fill="white">payment</text>
+</g>
+<!-- payment_payment_id -->
+<g id="node58" class="node">
+<title>payment_payment_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="79.2" cy="-980.23" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="31.99" y="-975.23" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">payment_id</text>
+</g>
+<!-- payment_payment_date -->
+<g id="node59" class="node">
+<title>payment_payment_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="446.4" cy="-980.23" rx="90.64" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="390.31" y="-972.23" font-family="Segoe UI,Arial" font-size="20.00">payment_date</text>
+</g>
+<!-- payment_amount -->
+<g id="node60" class="node">
+<title>payment_amount</title>
+<ellipse fill="white" stroke="#8b93a8" cx="79.2" cy="-843.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="49.2" y="-835.43" font-family="Segoe UI,Arial" font-size="20.00">amount</text>
+</g>
+<!-- payment_payment_method -->
+<g id="node61" class="node">
+<title>payment_payment_method</title>
+<ellipse fill="white" stroke="#8b93a8" cx="446.4" cy="-843.43" rx="109.5" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="376.97" y="-835.43" font-family="Segoe UI,Arial" font-size="20.00">payment_method</text>
+</g>
+<!-- deliverable -->
+<g id="node62" class="node">
+<title>deliverable</title>
+<polygon fill="#0b4f8a" stroke="#0b4f8a" points="1584,-937.03 1418.4,-937.03 1418.4,-886.63 1584,-886.63 1584,-937.03"/>
+<text xml:space="preserve" text-anchor="middle" x="1501.2" y="-904.63" font-family="Segoe UI,Arial" font-size="24.00" fill="white">deliverable</text>
+</g>
+<!-- deliverable_deliverable_id -->
+<g id="node63" class="node">
+<title>deliverable_deliverable_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="1317.6" cy="-980.23" rx="92.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1260.4" y="-975.23" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">deliverable_id</text>
+</g>
+<!-- deliverable_title -->
+<g id="node64" class="node">
+<title>deliverable_title</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-980.23" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1669.25" y="-972.23" font-family="Segoe UI,Arial" font-size="20.00">title</text>
+</g>
+<!-- deliverable_due_date -->
+<g id="node65" class="node">
+<title>deliverable_due_date</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1317.6" cy="-843.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1281.51" y="-835.43" font-family="Segoe UI,Arial" font-size="20.00">due_date</text>
+</g>
+<!-- deliverable_status -->
+<g id="node66" class="node">
+<title>deliverable_status</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-843.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1662.02" y="-835.43" font-family="Segoe UI,Arial" font-size="20.00">status</text>
+</g>
+<!-- lead_status_log -->
+<g id="node67" class="node">
+<title>lead_status_log</title>
+<polygon fill="#6b7489" stroke="#6b7489" points="2203.2,-1757.83 2037.6,-1757.83 2037.6,-1707.43 2203.2,-1707.43 2203.2,-1757.83"/>
+<text xml:space="preserve" text-anchor="middle" x="2120.4" y="-1725.43" font-family="Segoe UI,Arial" font-size="24.00" fill="white">lead_status_log</text>
+</g>
+<!-- lead_status_log_log_id -->
+<g id="node68" class="node">
+<title>lead_status_log_log_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="1936.8" cy="-1801.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1911.24" y="-1796.03" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">log_id</text>
+</g>
+<!-- lead_status_log_old_status -->
+<g id="node69" class="node">
+<title>lead_status_log_old_status</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2304" cy="-1801.03" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2263.44" y="-1793.03" font-family="Segoe UI,Arial" font-size="20.00">old_status</text>
+</g>
+<!-- lead_status_log_new_status -->
+<g id="node70" class="node">
+<title>lead_status_log_new_status</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1936.8" cy="-1664.23" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1892.36" y="-1656.23" font-family="Segoe UI,Arial" font-size="20.00">new_status</text>
+</g>
+<!-- lead_status_log_changed_at -->
+<g id="node71" class="node">
+<title>lead_status_log_changed_at</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2304" cy="-1664.23" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2258.47" y="-1656.23" font-family="Segoe UI,Arial" font-size="20.00">changed_at</text>
+</g>
+<!-- transaction_log -->
+<g id="node72" class="node">
+<title>transaction_log</title>
+<polygon fill="#6b7489" stroke="#6b7489" points="1584,-116.23 1418.4,-116.23 1418.4,-65.83 1584,-65.83 1584,-116.23"/>
+<text xml:space="preserve" text-anchor="middle" x="1501.2" y="-83.83" font-family="Segoe UI,Arial" font-size="24.00" fill="white">transaction_log</text>
+</g>
+<!-- transaction_log_txn_id -->
+<g id="node73" class="node">
+<title>transaction_log_txn_id</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="1317.6" cy="-159.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1292.04" y="-154.43" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">txn_id</text>
+</g>
+<!-- transaction_log_txn_name -->
+<g id="node74" class="node">
+<title>transaction_log_txn_name</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-159.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1645.37" y="-151.43" font-family="Segoe UI,Arial" font-size="20.00">txn_name</text>
+</g>
+<!-- transaction_log_status -->
+<g id="node75" class="node">
+<title>transaction_log_status</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1317.6" cy="-22.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1294.82" y="-14.63" font-family="Segoe UI,Arial" font-size="20.00">status</text>
+</g>
+<!-- transaction_log_started_at -->
+<g id="node76" class="node">
+<title>transaction_log_started_at</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1684.8" cy="-22.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1645.93" y="-14.63" font-family="Segoe UI,Arial" font-size="20.00">started_at</text>
+</g>
+<!-- transaction_log_duration_ms -->
+<g id="node77" class="node">
+<title>transaction_log_duration_ms</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1375.2" cy="-224.23" rx="82.02" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1325.2" y="-216.23" font-family="Segoe UI,Arial" font-size="20.00">duration_ms</text>
+</g>
+<!-- transaction_log_error_message -->
+<g id="node78" class="node">
+<title>transaction_log_error_message</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1627.2" cy="-224.23" rx="93.77" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1568.89" y="-216.23" font-family="Segoe UI,Arial" font-size="20.00">error_message</text>
+</g>
+<!-- transaction_step -->
+<g id="node79" class="node">
+<title>transaction_step</title>
+<polygon fill="#6b7489" stroke="#6b7489" points="2206.38,-116.23 2034.42,-116.23 2034.42,-65.83 2206.38,-65.83 2206.38,-116.23"/>
+<polygon fill="none" stroke="#6b7489" points="2210.38,-120.23 2030.42,-120.23 2030.42,-61.83 2210.38,-61.83 2210.38,-120.23"/>
+<text xml:space="preserve" text-anchor="middle" x="2120.4" y="-83.83" font-family="Segoe UI,Arial" font-size="24.00" fill="white">transaction_step</text>
+</g>
+<!-- transaction_step_step_no -->
+<g id="node80" class="node">
+<title>transaction_step_step_no</title>
+<ellipse fill="#e6eff7" stroke="#8b93a8" cx="1936.8" cy="-159.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1905.69" y="-154.43" font-family="Segoe UI,Arial" text-decoration="underline" font-size="20.00">step_no</text>
+</g>
+<!-- transaction_step_action -->
+<g id="node81" class="node">
+<title>transaction_step_action</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2304" cy="-159.43" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2279.57" y="-151.43" font-family="Segoe UI,Arial" font-size="20.00">action</text>
+</g>
+<!-- transaction_step_table_name -->
+<g id="node82" class="node">
+<title>transaction_step_table_name</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1936.8" cy="-22.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1890.71" y="-14.63" font-family="Segoe UI,Arial" font-size="20.00">table_name</text>
+</g>
+<!-- transaction_step_detail -->
+<g id="node83" class="node">
+<title>transaction_step_detail</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2304" cy="-22.63" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2281.79" y="-14.63" font-family="Segoe UI,Arial" font-size="20.00">detail</text>
+</g>
+<!-- transaction_step_sql_text -->
+<g id="node84" class="node">
+<title>transaction_step_sql_text</title>
+<ellipse fill="white" stroke="#8b93a8" cx="1994.4" cy="-224.23" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="1962.73" y="-216.23" font-family="Segoe UI,Arial" font-size="20.00">sql_text</text>
+</g>
+<!-- transaction_step_result -->
+<g id="node85" class="node">
+<title>transaction_step_result</title>
+<ellipse fill="white" stroke="#8b93a8" cx="2246.4" cy="-224.23" rx="79.2" ry="22.63"/>
+<text xml:space="preserve" text-anchor="start" x="2224.18" y="-216.23" font-family="Segoe UI,Arial" font-size="20.00">result</text>
+</g>
+<!-- c0a -->
+<g id="node86" class="node">
+<title>c0a</title>
+<text xml:space="preserve" text-anchor="start" x="1059.1" y="-1335.59" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c0b -->
+<g id="node87" class="node">
+<title>c0b</title>
+<text xml:space="preserve" text-anchor="start" x="1308.21" y="-1335.59" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r0 -->
+<g id="node88" class="node">
+<title>r0</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="1191.6,-1363.63 1108.8,-1322.23 1191.6,-1280.83 1274.4,-1322.23 1191.6,-1363.63"/>
+<text xml:space="preserve" text-anchor="middle" x="1191.6" y="-1316.53" font-family="Segoe UI,Arial" font-size="19.00">runs</text>
+</g>
+<!-- c1a -->
+<g id="node89" class="node">
+<title>c1a</title>
+<text xml:space="preserve" text-anchor="start" x="1678.3" y="-1335.59" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c1b -->
+<g id="node90" class="node">
+<title>c1b</title>
+<text xml:space="preserve" text-anchor="start" x="1927.41" y="-1335.59" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r1 -->
+<g id="node91" class="node">
+<title>r1</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="1810.8,-1363.63 1728,-1322.23 1810.8,-1280.83 1893.6,-1322.23 1810.8,-1363.63"/>
+<text xml:space="preserve" text-anchor="middle" x="1810.8" y="-1316.53" font-family="Segoe UI,Arial" font-size="19.00">generates</text>
+</g>
+<!-- c2a -->
+<g id="node92" class="node">
+<title>c2a</title>
+<text xml:space="preserve" text-anchor="start" x="2297.5" y="-1335.59" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c2b -->
+<g id="node93" class="node">
+<title>c2b</title>
+<text xml:space="preserve" text-anchor="start" x="2549.5" y="-1335.59" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- r2 -->
+<g id="node94" class="node">
+<title>r2</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="2430,-1363.63 2347.2,-1322.23 2430,-1280.83 2512.8,-1322.23 2430,-1363.63"/>
+<text xml:space="preserve" text-anchor="middle" x="2430" y="-1316.53" font-family="Segoe UI,Arial" font-size="19.00">becomes</text>
+</g>
+<!-- c3a -->
+<g id="node95" class="node">
+<title>c3a</title>
+<text xml:space="preserve" text-anchor="start" x="691.9" y="-1335.59" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c3b -->
+<g id="node96" class="node">
+<title>c3b</title>
+<text xml:space="preserve" text-anchor="start" x="437.01" y="-1335.59" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r3 -->
+<g id="node97" class="node">
+<title>r3</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="572.4,-1363.63 489.6,-1322.23 572.4,-1280.83 655.2,-1322.23 572.4,-1363.63"/>
+<text xml:space="preserve" text-anchor="middle" x="572.4" y="-1316.53" font-family="Segoe UI,Arial" font-size="19.00">billed by</text>
+</g>
+<!-- c4a -->
+<g id="node98" class="node">
+<title>c4a</title>
+<text xml:space="preserve" text-anchor="start" x="276.46" y="-1171.43" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c4b -->
+<g id="node99" class="node">
+<title>c4b</title>
+<text xml:space="preserve" text-anchor="start" x="273.57" y="-1049.03" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r4 -->
+<g id="node100" class="node">
+<title>r4</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="262.8,-1158.43 180,-1117.03 262.8,-1075.63 345.6,-1117.03 262.8,-1158.43"/>
+<text xml:space="preserve" text-anchor="middle" x="262.8" y="-1111.33" font-family="Segoe UI,Arial" font-size="19.00">paid by</text>
+</g>
+<!-- c5a -->
+<g id="node101" class="node">
+<title>c5a</title>
+<text xml:space="preserve" text-anchor="start" x="1514.86" y="-1459.43" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c5b -->
+<g id="node102" class="node">
+<title>c5b</title>
+<text xml:space="preserve" text-anchor="start" x="1511.97" y="-1581.83" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r5 -->
+<g id="node103" class="node">
+<title>r5</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="1501.2,-1568.83 1418.4,-1527.43 1501.2,-1486.03 1584,-1527.43 1501.2,-1568.83"/>
+<text xml:space="preserve" text-anchor="middle" x="1501.2" y="-1521.73" font-family="Segoe UI,Arial" font-size="19.00">spends</text>
+</g>
+<!-- c6a -->
+<g id="node104" class="node">
+<title>c6a</title>
+<text xml:space="preserve" text-anchor="start" x="1514.86" y="-1171.43" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c6b -->
+<g id="node105" class="node">
+<title>c6b</title>
+<text xml:space="preserve" text-anchor="start" x="1511.97" y="-1049.03" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r6 -->
+<g id="node106" class="node">
+<title>r6</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="1501.2,-1158.43 1418.4,-1117.03 1501.2,-1075.63 1584,-1117.03 1501.2,-1158.43"/>
+<text xml:space="preserve" text-anchor="middle" x="1501.2" y="-1111.33" font-family="Segoe UI,Arial" font-size="19.00">needs</text>
+</g>
+<!-- c7a -->
+<g id="node107" class="node">
+<title>c7a</title>
+<text xml:space="preserve" text-anchor="start" x="2134.06" y="-1459.43" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c7b -->
+<g id="node108" class="node">
+<title>c7b</title>
+<text xml:space="preserve" text-anchor="start" x="2131.17" y="-1581.83" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r7 -->
+<g id="node109" class="node">
+<title>r7</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="2120.4,-1568.83 2037.6,-1527.43 2120.4,-1486.03 2203.2,-1527.43 2120.4,-1568.83"/>
+<text xml:space="preserve" text-anchor="middle" x="2120.4" y="-1521.73" font-family="Segoe UI,Arial" font-size="19.00">has history</text>
+</g>
+<!-- c8a -->
+<g id="node110" class="node">
+<title>c8a</title>
+<text xml:space="preserve" text-anchor="start" x="2134.06" y="-1171.43" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c8b -->
+<g id="node111" class="node">
+<title>c8b</title>
+<text xml:space="preserve" text-anchor="start" x="2131.17" y="-1049.03" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r8 -->
+<g id="node112" class="node">
+<title>r8</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="2120.4,-1158.43 2037.6,-1117.03 2120.4,-1075.63 2203.2,-1117.03 2120.4,-1158.43"/>
+<text xml:space="preserve" text-anchor="middle" x="2120.4" y="-1111.33" font-family="Segoe UI,Arial" font-size="19.00">has</text>
+</g>
+<!-- c9a -->
+<g id="node113" class="node">
+<title>c9a</title>
+<text xml:space="preserve" text-anchor="start" x="1987.9" y="-514.79" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c9b -->
+<g id="node114" class="node">
+<title>c9b</title>
+<text xml:space="preserve" text-anchor="start" x="2131.17" y="-555.83" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r9 -->
+<g id="node115" class="node">
+<title>r9</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="2120.4,-542.83 2037.6,-501.43 2120.4,-460.03 2203.2,-501.43 2120.4,-542.83"/>
+<text xml:space="preserve" text-anchor="middle" x="2120.4" y="-495.73" font-family="Segoe UI,Arial" font-size="19.00">handles</text>
+</g>
+<!-- c10a -->
+<g id="node116" class="node">
+<title>c10a</title>
+<text xml:space="preserve" text-anchor="start" x="1514.86" y="-638.63" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c10b -->
+<g id="node117" class="node">
+<title>c10b</title>
+<text xml:space="preserve" text-anchor="start" x="1511.97" y="-761.03" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r10 -->
+<g id="node118" class="node">
+<title>r10</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="1501.2,-748.03 1418.4,-706.63 1501.2,-665.23 1584,-706.63 1501.2,-748.03"/>
+<text xml:space="preserve" text-anchor="middle" x="1501.2" y="-700.93" font-family="Segoe UI,Arial" font-size="19.00">is assigned</text>
+</g>
+<!-- c11a -->
+<g id="node119" class="node">
+<title>c11a</title>
+<text xml:space="preserve" text-anchor="start" x="1514.86" y="-350.63" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c11b -->
+<g id="node120" class="node">
+<title>c11b</title>
+<text xml:space="preserve" text-anchor="start" x="1511.97" y="-228.23" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r11 -->
+<g id="node121" class="node">
+<title>r11</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="1501.2,-337.63 1418.4,-296.23 1501.2,-254.83 1584,-296.23 1501.2,-337.63"/>
+<text xml:space="preserve" text-anchor="middle" x="1501.2" y="-290.53" font-family="Segoe UI,Arial" font-size="19.00">runs</text>
+</g>
+<!-- c12a -->
+<g id="node122" class="node">
+<title>c12a</title>
+<text xml:space="preserve" text-anchor="start" x="1678.3" y="-104.39" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c12b -->
+<g id="node123" class="node">
+<title>c12b</title>
+<text xml:space="preserve" text-anchor="start" x="1927.41" y="-104.39" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r12 -->
+<g id="node124" class="node">
+<title>r12</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="1810.8,-132.43 1728,-91.03 1810.8,-49.63 1893.6,-91.03 1810.8,-132.43"/>
+<polygon fill="none" stroke="#d99a00" points="1810.8,-136.9 1719.06,-91.03 1810.8,-45.16 1902.54,-91.03 1810.8,-136.9"/>
+<text xml:space="preserve" text-anchor="middle" x="1810.8" y="-85.33" font-family="Segoe UI,Arial" font-size="19.00">consists of</text>
+</g>
+<!-- c13a -->
+<g id="node125" class="node">
+<title>c13a</title>
+<text xml:space="preserve" text-anchor="start" x="895.66" y="-555.83" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">1</text>
+</g>
+<!-- c13b -->
+<g id="node126" class="node">
+<title>c13b</title>
+<text xml:space="preserve" text-anchor="start" x="998.61" y="-514.79" font-family="Segoe UI,Arial" font-weight="bold" font-size="26.00" fill="#1c2333">N</text>
+</g>
+<!-- r13 -->
+<g id="node127" class="node">
+<title>r13</title>
+<polygon fill="#fff4d6" stroke="#d99a00" points="882,-542.83 799.2,-501.43 882,-460.03 964.8,-501.43 882,-542.83"/>
+<text xml:space="preserve" text-anchor="middle" x="882" y="-495.73" font-family="Segoe UI,Arial" font-size="19.00">has login</text>
+</g>
+</g>
+</g></svg>

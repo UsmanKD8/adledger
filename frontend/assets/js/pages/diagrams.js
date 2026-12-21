@@ -4,7 +4,8 @@ const DIAGRAMS = [
   ['dfd-level-0', 'DFD Level 0', 'Context diagram: the whole system as one process, and who exchanges data with it.'],
   ['dfd-level-1', 'DFD Level 1', 'The six main processes and the data stores they read and write.'],
   ['dfd-level-2', 'DFD Level 2', 'Process 4.0 Billing & payments in detail. The numbered steps 4.2 to 4.4 are one database transaction.'],
-  ['erd', 'ERD', 'All tables, their keys and relationships.'],
+  ['erd', "ERD: Crow's Foot", 'All tables with their columns and keys. The line ends show how many rows can be linked.'],
+  ['erd-chen', 'ERD: Chen', 'Rectangles are entities, diamonds are relationships, ovals are attributes. 1 and N show the cardinality.'],
 ];
 
 function show(key) {

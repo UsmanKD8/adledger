@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project tour · AdLedger</title>
+  <meta name="description" content="How AdLedger is built: the frontend, the backend and the database, explained step by step.">
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
+</head>
+<body class="site tour">
+  <header class="site-bar">
+    <div class="wrap-in">
+      <a class="brand" href="index.html"><img class="logo" src="assets/img/logo.svg" alt="">AdLedger</a>
+      <nav aria-label="Sections">
+        <a href="#click">One click</a>
+        <a href="#database">Database</a>
+        <a href="#backend">Backend</a>
+        <a href="#frontend">Frontend</a>
+        <a href="#done">What was done</a>
+        <a href="#live">Show it live</a>
+      </nav>
+      <span class="theme-slot"></span>
+      <div class="acts">
+        <button type="button" class="btn source" data-code="">Source code</button>
+        <a class="btn btn-primary" href="signin.html">Open the app</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tour-top">
+      <div class="wrap-in">
+        <h1>How AdLedger is built</h1>
+        <p>An agency spends money on ads, and leads, sales, invoices and payments end up in separate sheets. Nobody can say which campaign earned the money. AdLedger keeps all of it in one MySQL database and answers that question.</p>
+        <div class="layers">
+          <a href="#frontend"><b>Frontend</b><span>HTML, CSS, JavaScript</span><small>What people see and press. Muhammad Usman Farooqi</small></a>
+          <a href="#backend"><b>Backend</b><span>Python, Flask</span><small>Checks every request and runs the SQL. Ashar Arshad</small></a>
+          <a href="#database"><b>Database</b><span>MySQL 8</span><small>Stores the data and guards the rules. Rayyan Asif</small></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band soft" id="click">
+      <div class="wrap-in">
+        <h2>Follow one click through all three parts</h2>
+        <p>Choose a story and press Next step. The part that is working lights up, and the code that does it is shown below. This is an explanation with sample data. The real thing runs in the transaction monitor.</p>
+        <div class="tabs" id="stories"></div>
+        <div class="parts">
+          <div class="part" data-part="front"><h3>Frontend <small>browser</small></h3><div id="front"></div></div>
+          <div class="part" data-part="back"><h3>Backend <small>Flask</small></h3><div id="back"></div></div>
+          <div class="part" data-part="db"><h3>Database <small>MySQL</small></h3><div id="db"></div></div>
+        </div>
+        <div class="explain">
+          <div aria-live="polite">
+            <small id="stepNo"></small><h3 id="stepTitle"></h3><p id="stepText"></p>
+            <div class="acts"><button type="button" class="btn" id="prev">Back</button><button type="button" class="btn btn-primary" id="next">Next step</button><button type="button" class="btn" id="play">Play</button></div>
+          </div>
+          <div class="prism"><div class="prism-ring" id="ring">
+            <div class="face" data-face="front"><small></small><pre></pre></div>
+            <div class="face" data-face="back"><small></small><pre></pre></div>
+            <div class="face" data-face="db"><small></small><pre></pre></div>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="database">
+      <div class="wrap-in">
+        <h2>Database: 13 tables, and rules that guard themselves</h2>
+        <p>The chain client, campaign, lead, sale is the heart of the project. It lets one query trace revenue back to the ad that caused it.</p>
+        <div class="tabs" id="diagramTabs">
+          <button type="button" data-file="erd-chen" aria-pressed="true">ERD, Chen</button>
+          <button type="button" data-file="erd" aria-pressed="false">ERD, Crow’s Foot</button>
+          <button type="button" data-file="dfd-level-0" aria-pressed="false">DFD level 0</button>
+          <button type="button" data-file="dfd-level-1" aria-pressed="false">DFD level 1</button>
+          <button type="button" data-file="dfd-level-2" aria-pressed="false">DFD level 2</button>
+        </div>
+        <div class="scroll frame"><img id="diagram" src="assets/diagrams/erd-chen.svg" alt="ERD, Chen"></div>
+        <p class="under"><a id="diagramLink" href="assets/diagrams/erd-chen.svg" target="_blank" rel="noopener">Open this diagram in full size</a></p>
+        <h3>What each table holds</h3>
+        <div class="scroll"><table class="facts"><thead><tr><th>Table</th><th>What one row is</th><th>Belongs to</th></tr></thead><tbody>
+          <tr><td>client</td><td>A company the agency works for</td><td></td></tr>
+          <tr><td>agency_user</td><td>A person who can sign in, with a role and a hashed password</td><td>client (customers only)</td></tr>
+          <tr><td>campaign</td><td>An ad campaign with platform, dates and budget</td><td>client</td></tr>
+          <tr><td>ad_spend</td><td>Money spent on one day, with impressions and clicks</td><td>campaign</td></tr>
+          <tr><td>lead</td><td>A person who showed interest</td><td>campaign</td></tr>
+          <tr><td>lead_followup</td><td>A call, email or meeting with a lead</td><td>lead, agency_user</td></tr>
+          <tr><td>lead_status_log</td><td>One change of a lead’s status, written by a trigger</td><td>lead</td></tr>
+          <tr><td>sale</td><td>What a lead bought. One sale per lead at most</td><td>lead</td></tr>
+          <tr><td>invoice</td><td>A bill to a client. Triggers set its status</td><td>client</td></tr>
+          <tr><td>payment</td><td>Money received for an invoice</td><td>invoice</td></tr>
+          <tr><td>deliverable</td><td>A task to do for a campaign</td><td>campaign, agency_user</td></tr>
+          <tr><td>transaction_log</td><td>One database transaction: who, when and the result</td><td>agency_user</td></tr>
+          <tr><td>transaction_step</td><td>One step inside a transaction</td><td>transaction_log</td></tr>
+        </tbody></table></div>
+        <h3>Each database topic, and where to find it</h3>
+        <div class="scroll"><table class="facts"><thead><tr><th>Database topic</th><th>What we did</th><th>Where</th></tr></thead><tbody>
+          <tr><td>Tables, keys, constraints</td><td>13 tables with primary keys, 14 foreign keys, UNIQUE, NOT NULL and 10 CHECK rules</td><td><button type="button" class="path" data-code="database/01_schema.sql">database/01_schema.sql</button></td></tr>
+          <tr><td>ER diagram</td><td>The same database drawn in Chen and in Crow’s Foot notation</td><td><button type="button" class="path" data-code="database/erd-chen.png">database/erd-chen.png</button><button type="button" class="path" data-code="database/erd.png">database/erd.png</button></td></tr>
+          <tr><td>Normalization</td><td>From one unnormalized sheet to 1NF, 2NF and 3NF, step by step</td><td><button type="button" class="path" data-code="database/normalization.md">database/normalization.md</button></td></tr>
+          <tr><td>Triggers</td><td>10 triggers: invoice status, overpayment, lead history, sale converts lead</td><td><button type="button" class="path" data-code="database/02_triggers.sql">database/02_triggers.sql</button></td></tr>
+          <tr><td>Stored procedures</td><td>2 procedures: refresh an invoice’s status, list the database objects</td><td><button type="button" class="path" data-code="database/02_triggers.sql">database/02_triggers.sql</button><button type="button" class="path" data-code="database/03_views.sql">database/03_views.sql</button></td></tr>
+          <tr><td>Views</td><td>7 views that calculate every total and report from the tables</td><td><button type="button" class="path" data-code="database/03_views.sql">database/03_views.sql</button></td></tr>
+          <tr><td>Queries</td><td>10 report queries with JOIN, subquery, GROUP BY, HAVING, CTE and window functions</td><td><button type="button" class="path" data-code="database/05_queries.sql">database/05_queries.sql</button></td></tr>
+          <tr><td>Transactions</td><td>COMMIT, ROLLBACK, SAVEPOINT and rollback after an error, as SQL and inside the app</td><td><button type="button" class="path" data-code="database/06_transactions.sql">database/06_transactions.sql</button><button type="button" class="path" data-code="backend/utils/transaction.py">backend/utils/transaction.py</button></td></tr>
+          <tr><td>Concurrency</td><td>SELECT … FOR UPDATE locks a row, so two people cannot pay the same balance</td><td><button type="button" class="path" data-code="backend/utils/billing.py">backend/utils/billing.py</button></td></tr>
+          <tr><td>Indexes</td><td>Indexes on date and status columns, compared with EXPLAIN</td><td><button type="button" class="path" data-code="database/07_indexes.sql">database/07_indexes.sql</button><button type="button" class="path" data-code="database/explain_results.md">database/explain_results.md</button></td></tr>
+          <tr><td>Sample data</td><td>A small agency with 4 clients and 5 campaigns</td><td><button type="button" class="path" data-code="database/04_seed.sql">database/04_seed.sql</button></td></tr>
+          <tr><td>Data flow</td><td>DFD level 0, 1 and 2</td><td><button type="button" class="path" data-code="database/diagrams">database/diagrams</button></td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="band soft" id="backend">
+      <div class="wrap-in">
+        <h2>Backend: every request passes the same checks</h2>
+        <p>The browser never touches the database. It asks Flask, and Flask decides. Six things happen each time.</p>
+        <ol class="trail six">
+          <li><span>1. Request</span><small>The browser sends JSON to an address that starts with /api</small></li>
+          <li><span>2. Who is it?</span><small>The signed cookie leads to one account in the database</small></li>
+          <li><span>3. Allowed?</span><small>The role is compared with the roles of that route</small></li>
+          <li><span>4. Transaction</span><small>START TRANSACTION, then lock the rows that will change</small></li>
+          <li><span>5. SQL</span><small>MySQL applies constraints and triggers</small></li>
+          <li><span>6. Answer</span><small>COMMIT and 200, or ROLLBACK and a clear message</small></li>
+        </ol>
+        <h3>The files</h3>
+        <div class="scroll"><table class="facts"><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
+          <tr><td><button type="button" class="path" data-code="backend/app.py">backend/app.py</button></td><td>Starts Flask, connects the routes, checks incoming data and turns errors into messages</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/db.py">backend/db.py</button></td><td>Opens one MySQL connection per request and closes it. Tries again when the database is busy</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/routes/auth.py">backend/routes/auth.py</button></td><td>Sign up, sign in, sign out, change name and password</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/routes/customer.py">backend/routes/customer.py</button></td><td>Everything a customer can do, always limited to their own company</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/routes/crud.py">backend/routes/crud.py</button></td><td>List, add, edit and delete for the staff pages: one piece of code for all tables</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/routes/reports.py">backend/routes/reports.py</button></td><td>Reads the views for the dashboard and the reports</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/routes/transactions.py">backend/routes/transactions.py</button></td><td>Feeds the transaction monitor and the developer dashboard</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/utils/transaction.py">backend/utils/transaction.py</button></td><td>Runs steps as one transaction, writes the log, ends with COMMIT or ROLLBACK</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/utils/billing.py">backend/utils/billing.py</button></td><td>Locks an invoice and records a payment</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/utils/auth.py">backend/utils/auth.py</button></td><td>Finds the signed-in user and checks the role</td></tr>
+          <tr><td><button type="button" class="path" data-code="backend/utils/errors.py">backend/utils/errors.py</button></td><td>Turns MySQL errors into sentences a user understands</td></tr>
+        </tbody></table></div>
+        <h3>Security</h3>
+        <div class="scroll"><table class="facts"><thead><tr><th>Risk</th><th>How it is handled</th><th>Where</th></tr></thead><tbody>
+          <tr><td>Stolen passwords</td><td>Only a salted hash is stored</td><td><button type="button" class="path" data-code="backend/routes/auth.py">backend/routes/auth.py</button></td></tr>
+          <tr><td>Guessed passwords</td><td>10 wrong tries per account, then a 15-minute pause</td><td><button type="button" class="path" data-code="backend/utils/rate_limit.py">backend/utils/rate_limit.py</button></td></tr>
+          <tr><td>SQL injection</td><td>Values are always sent separately from the SQL text</td><td><button type="button" class="path" data-code="backend/routes/crud.py">backend/routes/crud.py</button></td></tr>
+          <tr><td>Seeing another company’s data</td><td>Every customer query is limited to the company of the signed-in account</td><td><button type="button" class="path" data-code="backend/routes/customer.py">backend/routes/customer.py</button></td></tr>
+          <tr><td>Making yourself an Admin</td><td>A new Admin or Dev account has no access until an Admin approves it</td><td><button type="button" class="path" data-code="backend/routes/auth.py">backend/routes/auth.py</button></td></tr>
+          <tr><td>Two people editing one record</td><td>The second save is refused and the person is told why</td><td><button type="button" class="path" data-code="backend/utils/transaction.py">backend/utils/transaction.py</button></td></tr>
+          <tr><td>Foreign scripts in the page</td><td>All text is escaped, and only the site’s own scripts may run</td><td><button type="button" class="path" data-code="backend/app.py">backend/app.py</button></td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="band" id="frontend">
+      <div class="wrap-in">
+        <h2>Frontend: three kinds of users, three sets of screens</h2>
+        <p>Plain HTML, CSS and JavaScript, without a framework. Each page loads its data from the backend. The lists, the customer pages and the Admin dashboard refresh every 10 seconds, so the work of other people appears by itself.</p>
+        <div class="screens">
+          <figure><img class="light-pic" src="assets/img/customer.webp" width="1366" height="820" loading="lazy" alt="Customer overview"><img class="dark-pic" src="assets/img/customer-dark.webp" width="1366" height="820" loading="lazy" alt="Customer overview"><figcaption><b>Customer</b> Campaigns, ad spend, leads, sales, tasks, invoices and payments of their own company.</figcaption></figure>
+          <figure><img class="light-pic" src="assets/img/dashboard.webp" width="1366" height="820" loading="lazy" alt="Admin dashboard"><img class="dark-pic" src="assets/img/dashboard-dark.webp" width="1366" height="820" loading="lazy" alt="Admin dashboard"><figcaption><b>Admin</b> All clients and campaigns, billing, reports, and approval of new accounts. Manager and Sales see the same without account control.</figcaption></figure>
+          <figure><img class="light-pic" src="assets/img/dev.webp" width="1366" height="820" loading="lazy" alt="Developer dashboard"><img class="dark-pic" src="assets/img/dev-dark.webp" width="1366" height="820" loading="lazy" alt="Developer dashboard"><figcaption><b>Developer</b> Tables, triggers, views, API routes, transactions and diagrams.</figcaption></figure>
+        </div>
+        <h3>The files</h3>
+        <div class="scroll"><table class="facts"><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>
+          <tr><td><button type="button" class="path" data-code="frontend/index.html">frontend/index.html</button></td><td>The public website. Sign in, sign up and this tour are beside it</td></tr>
+          <tr><td><button type="button" class="path" data-code="frontend/pages">frontend/pages</button></td><td>One small HTML file per screen</td></tr>
+          <tr><td><button type="button" class="path" data-code="frontend/assets/js/layout.js">frontend/assets/js/layout.js</button></td><td>Draws the sidebar and top bar, and decides which pages each role sees</td></tr>
+          <tr><td><button type="button" class="path" data-code="frontend/assets/js/api.js">frontend/assets/js/api.js</button></td><td>The only file that talks to the server</td></tr>
+          <tr><td><button type="button" class="path" data-code="frontend/assets/js/ui.js">frontend/assets/js/ui.js</button></td><td>Shared parts: tables, forms, charts, search, export and automatic refresh</td></tr>
+          <tr><td><button type="button" class="path" data-code="frontend/assets/js/pages/customer-dashboard.js">frontend/assets/js/pages/customer-dashboard.js</button></td><td>The five customer pages</td></tr>
+          <tr><td><button type="button" class="path" data-code="frontend/assets/js/pages/transactions.js">frontend/assets/js/pages/transactions.js</button></td><td>The transaction monitor</td></tr>
+          <tr><td><button type="button" class="path" data-code="frontend/assets/js/mock-api.js">frontend/assets/js/mock-api.js</button></td><td>Demo mode: the same rules inside the browser when the database is offline</td></tr>
+          <tr><td><button type="button" class="path" data-code="frontend/assets/css/style.css">frontend/assets/css/style.css</button></td><td>The design of every page, for computer and phone</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="band soft" id="done">
+      <div class="wrap-in">
+        <h2>What was done in this project</h2>
+        <div class="roles">
+          <div><h3>Frontend</h3><ul><li>Website, sign-in and sign-up with three roles</li><li>Dashboards for Customer, Admin and Developer</li><li>Forms, search, status filter and Excel export</li><li>Invoice that prints or saves as PDF</li><li>Transaction monitor with step-by-step replay</li><li>Works on a phone</li></ul></div>
+          <div><h3>Backend</h3><ul><li>API for all tables, reports and customer work</li><li>Accounts, roles and approval</li><li>Payments inside a locked transaction</li><li>Log of every transaction and each of its steps</li><li>Protection against lost edits</li><li>Clear message for every broken rule</li></ul></div>
+          <div><h3>Database</h3><ul><li>Design from ERD to third normal form</li><li>13 tables, 7 views, 10 triggers, 2 procedures</li><li>Constraints and triggers for the business rules</li><li>10 report queries and transaction examples</li><li>Indexes checked with EXPLAIN</li><li>Sample data and data flow diagrams</li></ul></div>
+        </div>
+        <h3>How it was tested</h3>
+        <div class="scroll"><table class="facts"><thead><tr><th>Test</th><th>Result</th></tr></thead><tbody>
+          <tr><td>30 people sign up, add a campaign, a lead, ad spend and a sale at the same moment</td><td>All 30 finished, and each saw only their own data</td></tr>
+          <tr><td>6 payments of Rs 20,000 for one Rs 30,000 invoice at the same moment</td><td>Exactly 1 was accepted</td></tr>
+          <tr><td>An Admin and a Manager save the same record</td><td>The older form was refused and nothing was lost</td></tr>
+          <tr><td>A customer asks for another company’s campaign, lead, invoice or task</td><td>Refused each time</td></tr>
+        </tbody></table></div>
+      </div>
+    </section>
+
+    <section class="band" id="live">
+      <div class="wrap-in">
+        <h2>Show it live in five steps</h2>
+        <p>The sample accounts are ready: on the sign-in page, press “Use the sample account”.</p>
+        <ol class="todo">
+          <li><div><b>Create a new company</b><span>Sign up as Customer, then add a campaign, a lead and a sale. The revenue appears at once.</span></div><a class="btn" href="signup.html#Customer">Sign up</a></li>
+          <li><div><b>Pay an invoice</b><span>Sign in as Customer, open Billing and pay part of INV-0004. Its status changes to Partial.</span></div><a class="btn" href="signin.html#Customer">Customer</a></li>
+          <li><div><b>See it as the agency</b><span>Sign in as Admin. The same payment is in Payments, and the invoice can be printed.</span></div><a class="btn" href="signin.html#Admin">Admin</a></li>
+          <li><div><b>Watch the database work</b><span>Sign in as Dev and open Transaction Monitor. Press COMMIT, ROLLBACK, SAVEPOINT and Error.</span></div><a class="btn" href="signin.html#Developer">Dev</a></li>
+          <li><div><b>Read the code</b><span>Every file name on this page opens that file here, over the page.</span></div><button type="button" class="btn" data-code="">Source code</button></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap-in">
+      <span>AdLedger is a Database Systems project (CSC204) by Muhammad Usman Farooqi, Ashar Arshad and Rayyan Asif.</span>
+      <a href="index.html">Back to the website</a>
+    </div>
+  </footer>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/code.js"></script>
+  <script src="assets/js/pages/demo.js"></script>
+</body>
+</html>

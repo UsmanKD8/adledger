@@ -25,7 +25,7 @@ const API = {
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && !path.startsWith('/auth/')) {
       Session.clear();
-      window.location.href = window.location.pathname.includes('/pages/') ? '../index.html' : 'index.html';
+      window.location.href = window.location.pathname.includes('/pages/') ? '../signin.html' : 'signin.html';
       return new Promise(() => {}); // page is leaving; nothing more to show
     }
     if (!res.ok) {
@@ -46,9 +46,10 @@ const API = {
     return this.request(`/${resource}`, 'POST', record);
   },
 
-  update(resource, id, record) {
-    if (CONFIG.USE_MOCK) return Mock.withHash(resource, record).then(r => Mock.update(resource, id, r));
-    return this.request(`/${resource}/${id}`, 'PUT', record);
+  // before: the row as the form showed it. The save is refused if another user changed it since.
+  update(resource, id, record, before) {
+    if (CONFIG.USE_MOCK) return Mock.withHash(resource, record).then(r => Mock.update(resource, id, r, before));
+    return this.request(`/${resource}/${id}`, 'PUT', { ...record, _before: before });
   },
 
   remove(resource, id) {
@@ -69,7 +70,7 @@ const API = {
     return this.request('/auth/login', 'POST', { email, password });
   },
 
-  // form: { full_name, company_name, email, password }
+  // form: { role, full_name, company_name, email, password }; Admin and Developer get { pending: true }
   signup(form) {
     if (CONFIG.USE_MOCK) return Mock.signup(form);
     return this.request('/auth/signup', 'POST', form);
@@ -84,6 +85,34 @@ const API = {
   customerPay(payment) {
     if (CONFIG.USE_MOCK) return this.mock(() => Mock.customerPay(payment));
     return this.request('/customer/payments', 'POST', payment);
+  },
+
+  // kind: campaigns, leads, ad_spend, sales or deliverables. Saved under the customer's own company.
+  customerAdd(kind, record) {
+    if (CONFIG.USE_MOCK) return this.mock(() => Mock.customerAdd(kind, record));
+    return this.request(`/customer/${kind}`, 'POST', record);
+  },
+
+  // before: the row as the form showed it, see update().
+  customerEdit(kind, id, record, before) {
+    if (CONFIG.USE_MOCK) return this.mock(() => Mock.customerEdit(kind, id, record, before));
+    return this.request(`/customer/${kind}/${id}`, 'PUT', { ...record, _before: before });
+  },
+
+  customerCompany(record) {
+    if (CONFIG.USE_MOCK) return this.mock(() => Mock.customerCompany(record));
+    return this.request('/customer/company', 'PUT', record);
+  },
+
+  // form: { full_name, current_password, new_password }
+  updateMe(form) {
+    if (CONFIG.USE_MOCK) return Mock.updateMe(form);
+    return this.request('/auth/me', 'PUT', form);
+  },
+
+  customerFinishTask(id) {
+    if (CONFIG.USE_MOCK) return this.mock(() => Mock.customerFinishTask(id));
+    return this.request(`/customer/deliverables/${id}/done`, 'POST');
   },
 
   transactions() {

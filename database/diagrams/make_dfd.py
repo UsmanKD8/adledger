@@ -10,7 +10,7 @@ STYLE = """
 text{font-family:"Segoe UI",Arial,sans-serif;font-size:14px;fill:#1c2333}
 .title{font-size:22px;font-weight:700}.note{fill:#4a5268;font-size:13px}
 .ext{fill:#1c2333}.extT{fill:#fff;font-weight:700;text-anchor:middle}
-.proc{fill:#eef0ff;stroke:#4f46e5;stroke-width:1.8}.band{fill:#4f46e5}.procN{fill:#fff;font-weight:700;text-anchor:middle;font-size:13px}
+.proc{fill:#e6eff7;stroke:#0b4f8a;stroke-width:1.8}.band{fill:#0b4f8a}.procN{fill:#fff;font-weight:700;text-anchor:middle;font-size:13px}
 .procT{font-weight:600;text-anchor:middle}
 .store{fill:#fff7ed}.storeL{fill:none;stroke:#c2410c;stroke-width:1.8}.storeN{font-weight:700;fill:#9a3412}
 .flow{fill:none;stroke:#4a5268;stroke-width:1.6}

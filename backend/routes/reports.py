@@ -29,6 +29,8 @@ def dashboard():
     if has_role("Admin"):
         summary["accounts_by_role"] = query(
             "SELECT role, COUNT(*) AS count FROM agency_user GROUP BY role ORDER BY role")
+        summary["pending_accounts"] = query(
+            "SELECT user_id, full_name, email, role FROM agency_user WHERE status = 'Pending' ORDER BY user_id")
         summary["recent_transactions"] = query(
             "SELECT txn_id, txn_name, user_name, status, started_at FROM vw_transaction_monitor "
             "ORDER BY txn_id DESC LIMIT 6")

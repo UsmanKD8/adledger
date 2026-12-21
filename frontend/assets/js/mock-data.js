@@ -3,11 +3,11 @@
 // mode are kept in this browser's localStorage, so they survive page changes.
 const MOCK = {
   users: [
-    { user_id: 1, full_name: 'Admin User', email: 'admin@adledger.test', role: 'Admin', client_id: null },
-    { user_id: 2, full_name: 'Account Manager', email: 'manager@adledger.test', role: 'Manager', client_id: null },
-    { user_id: 3, full_name: 'Sales Rep', email: 'sales@adledger.test', role: 'Sales', client_id: null },
-    { user_id: 4, full_name: 'Dev User', email: 'dev@adledger.test', role: 'Developer', client_id: null },
-    { user_id: 5, full_name: 'Sara Khan', email: 'customer@adledger.test', role: 'Customer', client_id: 1 },
+    { user_id: 1, full_name: 'Admin User', email: 'admin@adledger.test', role: 'Admin', client_id: null, status: 'Active' },
+    { user_id: 2, full_name: 'Account Manager', email: 'manager@adledger.test', role: 'Manager', client_id: null, status: 'Active' },
+    { user_id: 3, full_name: 'Sales Rep', email: 'sales@adledger.test', role: 'Sales', client_id: null, status: 'Active' },
+    { user_id: 4, full_name: 'Dev User', email: 'dev@adledger.test', role: 'Developer', client_id: null, status: 'Active' },
+    { user_id: 5, full_name: 'Sara Khan', email: 'customer@adledger.test', role: 'Customer', client_id: 1, status: 'Active' },
   ],
   clients: [
     { client_id: 1, company_name: 'Bloom Cosmetics', contact_person: 'Sara Khan', email: 'sara@bloom.test', phone: '0300-1111111', industry: 'Beauty', status: 'Active' },
@@ -108,8 +108,13 @@ const MOCK_ROUTES = [
   { method: 'POST', path: '/api/auth/login' },
   { method: 'POST', path: '/api/auth/logout' },
   { method: 'GET', path: '/api/auth/me' },
+  { method: 'PUT', path: '/api/auth/me' },
   { method: 'POST', path: '/api/auth/signup' },
+  { method: 'POST', path: '/api/customer/<kind>' },
   { method: 'GET', path: '/api/customer/dashboard' },
+  { method: 'PUT', path: '/api/customer/<kind>/<int:row_id>' },
+  { method: 'PUT', path: '/api/customer/company' },
+  { method: 'POST', path: '/api/customer/deliverables/<int:task_id>/done' },
   { method: 'POST', path: '/api/customer/payments' },
   { method: 'GET', path: '/api/dev/overview' },
   { method: 'GET', path: '/api/health' },
@@ -121,9 +126,9 @@ const MOCK_ROUTES = [
   { method: 'POST', path: '/api/transactions/demo/<kind>' },
 ];
 
-const MOCK_KEY = 'adledger_mock_v2';
+const MOCK_KEY = 'adledger_mock_v3';
 try {
-  localStorage.removeItem('adledger_mock'); // data saved by an older version
+  ['adledger_mock', 'adledger_mock_v2'].forEach(k => localStorage.removeItem(k)); // data saved by an older version
   const saved = JSON.parse(localStorage.getItem(MOCK_KEY));
   if (saved) Object.assign(MOCK, saved);
 } catch { /* keep the sample data */ }

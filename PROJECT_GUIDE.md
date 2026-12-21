@@ -11,10 +11,15 @@ Campaign-to-Revenue Intelligence Platform · CSC204 Database Systems
 
 ## 1. Logins
 
-**Sign in:** https://adledger-frontend.vercel.app · **Create an account:** https://adledger-frontend.vercel.app/signup.html
+**Sign in:** https://adledger-frontend.vercel.app/signin.html · **Create an account:** https://adledger-frontend.vercel.app/signup.html
 
-Anyone can create an account on the sign-up page. It creates a **Customer** account together with a new company.
-Staff and developer accounts are made by an Admin on the User Accounts page.
+The sign-up page has the same three choices as the sign-in page:
+
+- **Customer:** creates the account and a new, empty company. It can be used at once.
+- **Admin** and **Dev:** the account waits as *Pending* until an Admin presses **Approve** on the User Accounts page.
+  Otherwise anyone on the internet could make themselves an Admin.
+
+Everyone can change their own name and password under *My account*.
 
 These sample accounts all use the password `password123` (from `database/04_seed.sql`):
 
@@ -24,13 +29,14 @@ These sample accounts all use the password `password123` (from `database/04_seed
 | `manager@adledger.test` | Manager | add, edit and delete everything except users |
 | `sales@adledger.test` | Sales | add and edit, but cannot delete |
 | `dev@adledger.test` | Developer | Developer Dashboard, Transaction Monitor, ERD & DFD |
-| `customer@adledger.test` | Customer | only the dashboard of Bloom Cosmetics |
+| `customer@adledger.test` | Customer | only Bloom Cosmetics: campaigns, ad spend, leads, sales, tasks and invoices |
 
-## 2. Live website status (20 Dec 2026)
+## 2. Live website status (21 Dec 2026)
 
 - The website opens and every page works.
-- The backend on Vercel cannot reach the online database (Aiven), so the site runs in **demo mode**: a yellow
-  "Demo mode · sample data" label is shown at the top, and the data is sample data saved only in that visitor's browser.
+- The backend on Vercel cannot reach the online database (Aiven), so the site runs in **demo mode**: the label
+  "Demo mode: saved in this browser only" is shown at the top. Accounts and records made there stay in that one browser,
+  so different people cannot see each other's work online until the database is connected.
   The Transaction Monitor then shows "simulated in this browser".
 - To show real MySQL transactions, run the project on your own computer (section 5).
 - When a working database link is saved, the site uses the real database automatically. No code change is needed.
@@ -58,7 +64,20 @@ Free plans are used everywhere. Nothing is paid.
 |---|---|---|
 | Admin Dashboard | Admin (Manager and Sales see it without the account and transaction parts) | KPIs, spend vs revenue, overdue invoices, accounts by role, latest transactions |
 | Developer Dashboard | Developer, Admin | MySQL version and response time, rows per table, triggers, views, API routes, latest rollbacks |
-| Customer Dashboard | Customer | only their own company: campaigns, results, invoices with a demo **Pay** button, payments, tasks |
+| Customer pages (Overview, Campaigns, Leads, Billing, Tasks) | Customer | only their own company. They add and edit campaigns and leads, record ad spend and sales, add and finish tasks, pay (demo) and print invoices |
+
+**Project tour** (`demo.html`, linked from the home page) explains the project to a teacher without signing in: three actions
+step by step through frontend, backend and database, all diagrams, what every table and file does, and a five-step live demo.
+
+The **Source code** buttons and every file name in the tour open the code inside the app, with search and line numbers.
+The viewer reads `frontend/assets/code.json`. After changing code, run `python frontend/make_code.py` before publishing,
+otherwise the viewer shows the older version.
+
+The sun/moon button at the top of every page switches between light and dark. The choice is remembered.
+
+**Many users at the same time:** lists refresh every 10 seconds, rows are locked while they change, and an edit is refused
+if someone else saved the same record in the meantime. Use different browsers or devices for different users, because all
+tabs of one browser share one sign-in.
 
 **Transaction Monitor** (Developer and Admin) is a separate full screen that opens in its own tab. It shows what each
 database transaction did:
@@ -76,13 +95,13 @@ How it works: `backend/utils/transaction.py` runs the statements between `START 
 `ROLLBACK`. The log (`transaction_log`, `transaction_step`) is written afterwards in a transaction of its own, otherwise
 the ROLLBACK would erase the record of the failure too.
 
-**ERD & DFD** page: ER diagram and data flow diagrams of level 0, 1 and 2. The image files are in `database/` and `database/diagrams/`.
+**ERD & DFD** page: ER diagram in Chen and in Crow's Foot notation, and data flow diagrams of level 0, 1 and 2. The image files are in `database/` and `database/diagrams/`.
 
 ## 4. What is in the code
 
 ```
 adledger/
-├── frontend/     HTML, CSS and JavaScript user interface (16 pages)
+├── frontend/     HTML, CSS and JavaScript user interface
 ├── backend/      Python Flask REST API
 ├── database/     MySQL scripts, ER diagram, DFDs, normalization, outputs
 └── PROJECT_GUIDE.md   this file
@@ -90,13 +109,15 @@ adledger/
 
 ### Frontend (Usman)
 
-- `index.html` is the sign-in page and `signup.html` the create-account page; `pages/` holds the 16 screens: the three dashboards, Transaction Monitor, ERD & DFD, Attribution Reports, Clients, Campaigns, Ad Spend,
+- `index.html` is the public website, `demo.html` the project tour, `signin.html` and `signup.html` the account pages.
+  `pages/` holds the screens: the dashboards, the customer pages, My account, the printable invoice, Transaction Monitor, ERD & DFD, Attribution Reports, Clients, Campaigns, Ad Spend,
   Deliverables, Leads, Follow-ups, Sales, Invoices, Payments and User Accounts.
 - `assets/js/api.js` is the only file that talks to the backend. `assets/js/ui.js` builds every list/add/edit/delete page
   from a small config in `assets/js/pages/*.js`.
 - Dashboard: 8 KPI cards, ad spend vs revenue chart, leads by status and top campaigns.
   Reports: campaign performance, client summary, outstanding invoices, each with **Export CSV**.
 - Buttons are shown according to the user's role. Every page shows a loading state, and a clear error with **Try again** if something fails.
+- `assets/js/theme.js` switches between the light and the dark theme; the colours are variables at the top of `style.css`.
 - Demo mode: if the server or database cannot be reached at login, the app runs on sample data (`assets/js/mock-data.js`, rules in `mock-api.js`)
   that follows the same rules as the database (for example overpayment is refused and invoice status updates itself).
   Logout leaves demo mode.
@@ -116,7 +137,8 @@ Run in this order: `01_schema.sql`, `02_triggers.sql`, `03_views.sql`, `04_seed.
 | `06_transactions.sql` | COMMIT, ROLLBACK, SAVEPOINT, and a procedure that rolls back by itself on an error |
 | `07_indexes.sql` | 9 indexes on date and status columns |
 | `explain_results.md` | EXPLAIN before and after the indexes, on 20,000-row test tables |
-| `erd.png` / `erd.svg` | ER diagram with cardinality |
+| `erd.png` / `erd.svg` | ER diagram, Crow's Foot notation |
+| `erd-chen.png` / `erd-chen.svg` | ER diagram, Chen notation |
 | `diagrams/` | data flow diagrams, levels 0, 1 and 2 |
 | `normalization.md` | unnormalized data → 1NF → 2NF → 3NF |
 | `output/` | real output of the views, triggers, queries and transactions |
@@ -132,14 +154,18 @@ starting point. Whatever is built must keep this API, because the frontend depen
 | Method and path | What it does |
 |---|---|
 | `POST /api/auth/login` | body `{"email", "password"}` → `{"user": {user_id, full_name, email, role, client_id}}` and a session cookie |
-| `POST /api/auth/signup` | body `{"full_name", "company_name", "email", "password"}` → creates a company and its Customer account, logs it in, answers 201 with `{"user": …}` |
+| `POST /api/auth/signup` | body `{"role", "full_name", "company_name", "email", "password"}`. Customer: creates a company and its account, logs it in, 201 with `{"user": …}`. Admin or Developer: 201 with `{"pending": true}` |
 | `POST /api/auth/logout`, `GET /api/auth/me` | log out, current user |
+| `PUT /api/auth/me` | change own name and password |
 | `GET /api/<resource>` | list rows |
 | `GET /api/<resource>/<id>` | one row |
 | `POST /api/<resource>` | add a row, answers 201 with the new row |
-| `PUT /api/<resource>/<id>` | edit a row |
+| `PUT /api/<resource>/<id>` | edit a row. With `_before` (the row as it was read), answers 409 if someone changed it since |
 | `DELETE /api/<resource>/<id>` | delete (Admin and Manager only) |
 | `GET /api/customer/dashboard`, `POST /api/customer/payments` | Customer only, limited to their own company |
+| `POST /api/customer/<kind>` | Customer adds `campaigns`, `leads`, `ad_spend`, `sales` or `deliverables` |
+| `PUT /api/customer/<kind>/<id>` | Customer edits `campaigns` or `leads` |
+| `POST /api/customer/deliverables/<id>/done`, `PUT /api/customer/company` | finish a task, edit company contact details |
 | `GET /api/transactions` | Developer, Admin: totals and the newest 40 transactions with their steps |
 | `POST /api/transactions/demo/<kind>` | Developer, Admin: runs `commit`, `rollback`, `savepoint` or `error` |
 | `GET /api/dev/overview` | Developer, Admin: server, tables, triggers, views, routes |
@@ -152,7 +178,7 @@ Rules the frontend expects:
 
 - JSON keys are exactly the database column names (for example `campaign_name`, `total_amount`).
 - Dates are sent as `YYYY-MM-DD`, money as numbers.
-- Errors are `{"error": "message"}` with status 400 (bad data), 401 (not logged in), 403 (not allowed) or 404 (not found).
+- Errors are `{"error": "message"}` with status 400 (bad data), 401 (not logged in), 403 (not allowed), 404 (not found) or 409 (changed by someone else).
 - `<resource>` and `reports` routes are for staff only (Admin, Manager, Sales).
 - Only Admin may change users; only Admin and Manager may delete. A user's password is stored only as a hash.
 - `invoice.status` is never written by the API; the triggers set it.
@@ -182,10 +208,10 @@ inside it) and open http://localhost:5500. The login switches to demo mode by it
 |---|---|
 | Passwords are stored only as salted hashes (PBKDF2); demo mode keeps only a SHA-256 hash in the browser | `routes/auth.py`, `routes/crud.py`, `assets/js/mock-api.js` |
 | Passwords need at least 8 characters | sign-up, User Accounts |
-| Sign-up always gives the Customer role and a new company; it cannot join an existing company | `routes/auth.py` |
+| A new Admin or Developer account cannot sign in until an Admin approves it; a customer cannot join an existing company | `routes/auth.py` |
 | A customer sees only their own company; the company comes from the account in the database, never from the browser | `routes/customer.py` |
 | The transaction log stores SQL without its values, so no password hash or personal value is in the SQL text | `utils/transaction.py` |
-| At most 10 failed sign-ins per 15 minutes and 5 sign-ups per hour from one address | `utils/rate_limit.py` |
+| At most 10 failed sign-ins per account in 15 minutes, and 40 sign-ups per hour from one address | `utils/rate_limit.py` |
 | Login cookie is HttpOnly, SameSite=Lax, and HTTPS-only on Vercel | `config.py` |
 | Session key is never a known value (random if neither SECRET_KEY nor a database password is set) | `config.py` |
 | Role checks on the server: only Admin manages users, only Admin/Manager delete, nobody deletes their own account or changes their own role | `routes/crud.py` |
