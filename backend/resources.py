@@ -55,6 +55,9 @@ RESOURCES = {
         "table": "invoice",
         "pk": "invoice_id",
         "columns": ["client_id", "issue_date", "due_date", "total_amount"],  # status is set by triggers
+        # An unpaid invoice is Overdue once its due date passes (same rule as vw_invoice_balance).
+        "select": "invoice_id, client_id, issue_date, due_date, total_amount, "
+                  "IF(status = 'Unpaid' AND due_date < CURDATE(), 'Overdue', status) AS status",
     },
     "payments": {
         "label": "payment",

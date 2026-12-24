@@ -79,7 +79,7 @@ The **Source code** buttons and every file name in the tour open the code inside
 The viewer reads `frontend/assets/code.json`. After changing code, run `python frontend/make_code.py` before publishing,
 otherwise the viewer shows the older version.
 
-The sun/moon button at the top of every page switches between light and dark. The choice is remembered.
+The sun/moon button at the top of every page switches between light and dark. The choice is remembered. The wind button beside it turns animations on or off; at first it follows the setting of the device.
 
 **Many users at the same time:** lists refresh every 10 seconds, rows are locked while they change, and an edit is refused
 if someone else saved the same record in the meantime. Use different browsers or devices for different users, because all
@@ -115,7 +115,7 @@ adledger/
 
 ### Frontend (Usman)
 
-- `index.html` is the public website, `demo.html` the project tour, `signin.html` and `signup.html` the account pages.
+- `index.html` is the public website, `demo.html` the project tour, `signin.html` and `signup.html` the account pages, which ask one question at a time (`assets/js/auth-steps.js`).
   `pages/` holds the screens: the dashboards, the customer pages, My account, the printable invoice, Transaction Monitor, ERD & DFD, Attribution Reports, Clients, Campaigns, Ad Spend,
   Deliverables, Leads, Follow-ups, Sales, Invoices, Payments and User Accounts.
 - `assets/js/api.js` is the only file that talks to the backend. `assets/js/ui.js` builds every list/add/edit/delete page
@@ -136,7 +136,7 @@ Run in this order: `01_schema.sql`, `02_triggers.sql`, `03_views.sql`, `04_seed.
 | File | Contents |
 |---|---|
 | `01_schema.sql` | 13 tables with PK, FK, NOT NULL, UNIQUE, CHECK and DEFAULT constraints |
-| `02_triggers.sql` | 1 stored procedure and 10 triggers: invoice status (Unpaid / Partial / Paid / Overdue), overpayment block, invoice total check, lead status history, sale → lead Converted, no sale for a Lost lead |
+| `02_triggers.sql` | 1 stored procedure and 15 triggers: invoice status (Unpaid / Partial / Paid / Overdue), overpayment block, invoice total check, lead status history, a lead is Converted only while it has a sale, no sale for a Lost lead |
 | `03_views.sql` | 7 views and 1 procedure: campaign performance (cost per lead, cost per customer, conversion rate, ROAS), invoice balance, outstanding invoices, client summary, leads by status, dashboard summary, transaction monitor |
 | `04_seed.sql` | sample data: 7 users, 4 clients, 5 campaigns, 11 leads, 5 sales, 4 invoices and more |
 | `05_queries.sql` | 10 report queries: multi-table JOINs, LEFT JOIN, GROUP BY / HAVING, subqueries, correlated subquery, NOT EXISTS, CTE, window functions |
@@ -187,7 +187,7 @@ Rules the frontend expects:
 - Errors are `{"error": "message"}` with status 400 (bad data), 401 (not logged in), 403 (not allowed), 404 (not found) or 409 (changed by someone else).
 - `<resource>` and `reports` routes are for staff only (Admin, Manager, Sales).
 - Only Admin may change users; only Admin and Manager may delete. A user's password is stored only as a hash.
-- `invoice.status` is never written by the API; the triggers set it.
+- `invoice.status` is never written by the API; the triggers set it, and an unpaid invoice is read as `Overdue` once its due date passes.
 - Every change runs inside one transaction and is logged. A payment is saved inside one transaction (`START TRANSACTION`, lock the invoice with `FOR UPDATE`, insert, `COMMIT`, or `ROLLBACK` on error).
 
 ## 5. Run it on your own computer
@@ -226,6 +226,10 @@ inside it) and open http://localhost:5500. The login switches to demo mode by it
 | Role checks on the server: only Admin manages users, only Admin/Manager delete, nobody deletes their own account or changes their own role | `routes/crud.py` |
 | All SQL uses parameters, and only whitelisted tables and columns can be written | `routes/crud.py`, `resources.py` |
 | Everything shown on a page is HTML-escaped; a Content-Security-Policy only allows the site's own scripts | `assets/js/ui.js`, `app.py`, `frontend/vercel.json` |
+| Sessions end after 8 hours, and a password change signs out every other session | `utils/auth.py`, `config.py` |
+| Sign-in attempts are limited per account and per address; the API allows 600 requests a minute; requests over 64 KB are refused | `utils/rate_limit.py`, `app.py`, `config.py` |
+| A wrong password and an unknown email give the same answer in the same time | `routes/auth.py` |
+| Changes started by another website are refused, and private data is never cached | `app.py` |
 | Pages cannot be shown inside another site (clickjacking) | `X-Frame-Options: DENY` |
 | The tables are loaded from your own computer; the website has no setup route | `database/load_remote.py` |
 | The connection to the online database uses TLS unless the link says `?ssl=false` | `config.py`, `db.py` |

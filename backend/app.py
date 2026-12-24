@@ -5,6 +5,7 @@ Run:  python app.py   ->  API at http://localhost:5000/api
 The frontend folder is also served at http://localhost:5000/ so the whole
 app can run from this one server.
 """
+import math
 import os
 from datetime import date, datetime
 from decimal import Decimal
@@ -19,8 +20,12 @@ from config import Config
 from db import close_db
 from routes import auth, crud, customer, reports, transactions
 from utils.errors import friendly_message, is_user_error
+from utils.rate_limit import too_many
 
 FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
+
+# Only these file types are public; anything else in the folder (scripts, data) answers 404.
+PUBLIC_TYPES = (".html", ".css", ".js", ".svg", ".png", ".webp", ".woff2", ".ico", ".json")
 
 # Only this site's own scripts may run; pages cannot be shown inside other sites.
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -54,12 +59,25 @@ def create_app():
     app.teardown_appcontext(close_db)
 
     @app.before_request
+    def guard():
+        """Slows down automated scanners and refuses changes started by another website."""
+        if not request.path.startswith("/api/"):
+            return
+        # Signing out must always work, so it is not counted.
+        if request.path != "/api/auth/logout" and too_many("api", limit=600, window_seconds=60):
+            abort(429, description="Too many requests. Wait a minute and try again")
+        if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("Sec-Fetch-Site") == "cross-site":
+            abort(403, description="This request came from another website")
+
+    @app.before_request
     def check_json():
         """Every field must be a plain value. "_before" (see crud.py) is compared, never sent to SQL."""
         data = request.get_json(silent=True)
         if data is None:
             return
-        if not isinstance(data, dict) or any(isinstance(v, (dict, list)) for k, v in data.items() if k != "_before"):
+        if not isinstance(data, dict) or any(
+                isinstance(v, (dict, list)) or (isinstance(v, float) and not math.isfinite(v))
+                for k, v in data.items() if k != "_before"):
             abort(400, description="The data is not in the expected format")
 
     @app.after_request
@@ -68,6 +86,9 @@ def create_app():
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "same-origin")
         response.headers.setdefault("Content-Security-Policy", CSP)
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if request.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"  # private data stays out of caches
         if app.config["SESSION_COOKIE_SECURE"]:
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
         return response
@@ -90,6 +111,8 @@ def create_app():
     @app.get("/")
     @app.get("/<path:path>")
     def frontend(path="index.html"):
+        if not path.lower().endswith(PUBLIC_TYPES):
+            abort(404)
         return send_from_directory(FRONTEND_DIR, path)
 
     return app
@@ -98,4 +121,4 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host="localhost", port=5000, debug=True)
+    app.run(host="localhost", port=5000, debug=os.getenv("FLASK_DEBUG") == "1")

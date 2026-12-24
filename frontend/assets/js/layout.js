@@ -85,6 +85,8 @@ const Layout = {
       throw new Error('This role cannot open this page');
     }
 
+    this.watchAccount(user);
+
     if (fullScreen) {
       document.body.innerHTML = `
         <header class="screen-bar">
@@ -140,10 +142,37 @@ const Layout = {
     document.addEventListener('click', () => toggleMenu(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
     document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await API.logout();
-      Session.clear();
+      const btn = document.getElementById('logoutBtn');
+      btn.disabled = true;
+      try {
+        await API.logout();
+      } catch (err) {
+        btn.disabled = false;
+        UI.toast(`You are still signed in. ${err.message}`, 'err');
+        return;
+      }
       localStorage.removeItem('adledger_demo');
-      window.location.href = '../index.html';
+      Session.clear();
+      window.location.replace('../signin.html');
+    });
+  },
+
+  // All tabs share one login. When it changes in another tab, this tab follows, so it
+  // never shows one account while the server uses another.
+  watchAccount(user) {
+    const follow = () => {
+      const now = Session.get();
+      if (!now) window.location.replace('../signin.html');
+      else if (now.user_id !== user.user_id || now.role !== user.role) window.location.replace(homePage(now));
+    };
+    window.addEventListener('storage', e => { if (e.key === 'adledger_user' || e.key === null) follow(); });
+    // The Back button can show a saved copy of a page from before signing out.
+    window.addEventListener('pageshow', e => { if (e.persisted) follow(); });
+    if (CONFIG.USE_MOCK) return;
+    API.request('/auth/me').then(({ user: real }) => {
+      if (real.user_id !== user.user_id || real.role !== user.role) { Session.set(real); follow(); }
+    }).catch(err => {
+      if (err.status === 401) { Session.clear(); follow(); }
     });
   },
 };

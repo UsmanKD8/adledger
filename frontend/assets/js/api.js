@@ -158,6 +158,6 @@ const API = {
 
   logout() {
     if (CONFIG.USE_MOCK) return Promise.resolve({ ok: true });
-    return this.request('/auth/logout', 'POST').catch(() => ({}));
+    return this.request('/auth/logout', 'POST');
   },
 };

@@ -53,7 +53,8 @@ LEFT JOIN (
 ) sl ON sl.campaign_id = c.campaign_id;
 
 -- ---------------------------------------------------------------------
--- Invoices with amount paid and remaining balance
+-- Invoices with amount paid and remaining balance. No trigger runs when a
+-- due date passes, so Overdue is worked out here from today's date.
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW vw_invoice_balance AS
 SELECT
@@ -65,7 +66,7 @@ SELECT
     i.total_amount,
     COALESCE(p.amount_paid, 0)                  AS amount_paid,
     i.total_amount - COALESCE(p.amount_paid, 0) AS balance,
-    i.status,
+    IF(i.status = 'Unpaid' AND i.due_date < CURDATE(), 'Overdue', i.status) AS status,
     GREATEST(DATEDIFF(CURDATE(), i.due_date), 0) AS days_past_due
 FROM invoice i
 JOIN client cl ON cl.client_id = i.client_id

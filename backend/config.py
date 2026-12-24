@@ -3,6 +3,7 @@ import hashlib
 import os
 import secrets
 import sys
+from datetime import timedelta
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from dotenv import load_dotenv
@@ -64,8 +65,13 @@ class Config:
     # Optional: the host's CA certificate (PEM text), to also verify the server.
     DB_SSL_CA = os.getenv("DB_SSL_CA", "")
     # Origins allowed to call the API with cookies (the static frontend server).
-    CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5500").split(",")
+    CORS_ORIGINS = [o for o in os.getenv("CORS_ORIGINS", "" if ON_VERCEL else "http://localhost:5500").split(",") if o]
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_HTTPONLY = True
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=8)  # then sign in again
+    # Send the login cookie only at sign-in and sign-out. Otherwise a slow answer that arrives
+    # after signing out would bring the old login back.
+    SESSION_REFRESH_EACH_REQUEST = False
+    MAX_CONTENT_LENGTH = 64 * 1024  # no form here needs more
     # Send the login cookie over HTTPS only. Vercel is always HTTPS; local runs use http.
     SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", str(ON_VERCEL)).lower() == "true"

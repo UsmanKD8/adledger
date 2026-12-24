@@ -86,6 +86,6 @@ The `role` of an account is not fully independent of `client_id` either: only a 
 There are two deliberate exceptions, both kept correct by triggers (`02_triggers.sql`) instead of by the application:
 
 - `invoice.status` can be derived from the payments and the due date. It is stored so invoices can be filtered quickly by status.
-  The triggers run when an invoice or payment changes, so an unpaid invoice that passes its due date shows `Overdue` only after
-  its next change or `CALL sp_refresh_invoice_status(id)`. `days_past_due` in the views is always current.
-- `lead.status` becomes `Converted` when a sale is recorded, but it also holds stages that cannot be derived (New, Contacted, Lost).
+  The triggers run when an invoice or payment changes, not when a due date passes. So `vw_invoice_balance` and the API show an
+  unpaid invoice as `Overdue` from today's date, even while the stored value is still `Unpaid`.
+- `lead.status` is `Converted` exactly while the lead has a sale (triggers on `sale` and `lead`), but it also holds stages that cannot be derived (New, Contacted, Lost).

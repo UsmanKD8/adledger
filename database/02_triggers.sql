@@ -16,6 +16,11 @@ DROP TRIGGER IF EXISTS trg_invoice_before_update;
 DROP TRIGGER IF EXISTS trg_lead_status_log;
 DROP TRIGGER IF EXISTS trg_sale_converts_lead;
 DROP TRIGGER IF EXISTS trg_sale_lead_check;
+DROP TRIGGER IF EXISTS trg_sale_before_update;
+DROP TRIGGER IF EXISTS trg_sale_after_update;
+DROP TRIGGER IF EXISTS trg_sale_after_delete;
+DROP TRIGGER IF EXISTS trg_lead_before_insert;
+DROP TRIGGER IF EXISTS trg_lead_before_update;
 
 DELIMITER $$
 
@@ -152,6 +157,66 @@ FOR EACH ROW
 BEGIN
     UPDATE `lead` SET status = 'Converted'
      WHERE lead_id = NEW.lead_id AND status <> 'Converted';
+END$$
+
+-- Moving a sale to another lead follows the same rules as a new sale, and the
+-- lead that lost its sale goes back to Contacted.
+CREATE TRIGGER trg_sale_before_update
+BEFORE UPDATE ON sale
+FOR EACH ROW
+BEGIN
+    IF NEW.lead_id <> OLD.lead_id
+       AND (SELECT status FROM `lead` WHERE lead_id = NEW.lead_id) = 'Lost' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Cannot record a sale for a lost lead';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_sale_after_update
+AFTER UPDATE ON sale
+FOR EACH ROW
+BEGIN
+    IF NEW.lead_id <> OLD.lead_id THEN
+        UPDATE `lead` SET status = 'Converted'
+         WHERE lead_id = NEW.lead_id AND status <> 'Converted';
+        UPDATE `lead` SET status = 'Contacted'
+         WHERE lead_id = OLD.lead_id AND status = 'Converted';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_sale_after_delete
+AFTER DELETE ON sale
+FOR EACH ROW
+BEGIN
+    UPDATE `lead` SET status = 'Contacted'
+     WHERE lead_id = OLD.lead_id AND status = 'Converted';
+END$$
+
+-- Converted always means "has a sale": nobody can type it in or take it away.
+CREATE TRIGGER trg_lead_before_insert
+BEFORE INSERT ON `lead`
+FOR EACH ROW
+BEGIN
+    IF NEW.status = 'Converted' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'A lead becomes Converted only when a sale is recorded';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_lead_before_update
+BEFORE UPDATE ON `lead`
+FOR EACH ROW
+BEGIN
+    IF NEW.status <> OLD.status THEN
+        IF NEW.status = 'Converted' AND NOT EXISTS (SELECT 1 FROM sale WHERE lead_id = NEW.lead_id) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'A lead becomes Converted only when a sale is recorded';
+        END IF;
+        IF OLD.status = 'Converted' AND EXISTS (SELECT 1 FROM sale WHERE lead_id = OLD.lead_id) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'This lead has a sale, so it stays Converted';
+        END IF;
+    END IF;
 END$$
 
 DELIMITER ;

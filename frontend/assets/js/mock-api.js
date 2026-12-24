@@ -39,6 +39,8 @@ const Mock = {
   reload() {
     const saved = localStorage.getItem(MOCK_KEY);
     if (saved) Object.assign(MOCK, JSON.parse(saved));
+    // Unpaid invoices become Overdue once their due date passes (vw_invoice_balance).
+    MOCK.invoices.filter(i => i.status === 'Unpaid').forEach(i => this.refreshStatus(i.invoice_id));
   },
   save() { localStorage.setItem(MOCK_KEY, JSON.stringify(MOCK)); },
 
@@ -136,11 +138,15 @@ const Mock = {
       },
       leads() {
         if (!row.email && !row.phone) fail('Enter at least an email or a phone number for the lead');
+        const old = Mock.find('leads', row.lead_id)?.status;
+        const sold = MOCK.sales.some(s => s.lead_id == row.lead_id);
+        if (row.status !== old && row.status === 'Converted' && !sold) fail('A lead becomes Converted only when a sale is recorded');
+        if (row.status !== old && old === 'Converted' && sold) fail('This lead has a sale, so it stays Converted');
       },
       sales() {
         if (taken(r => r.lead_id == row.lead_id)) fail('This lead already has a sale');
         if (!(Number(row.sale_amount) > 0)) fail('Sale amount must be more than 0');
-        if (!row.sale_id && Mock.find('leads', row.lead_id)?.status === 'Lost') fail('Cannot record a sale for a lost lead');
+        if (Mock.find('sales', row.sale_id)?.lead_id != row.lead_id && Mock.find('leads', row.lead_id)?.status === 'Lost') fail('Cannot record a sale for a lost lead');
       },
       invoices() {
         if (!(Number(row.total_amount) > 0)) fail('Invoice total must be more than 0');
@@ -286,6 +292,10 @@ const Mock = {
         });
       invoiceIds.forEach((i, n) => this.noteStatus(t, 'trg_payment_after_update', i, statuses[n]));
       if (resource === 'invoices') this.noteStatus(t, 'trg_invoice_before_update', id, old.status);
+      if (resource === 'sales' && row.lead_id != old.lead_id) {
+        this.convertLead(t, this.find('leads', row.lead_id), 'trg_sale_after_update');
+        this.reopenLead(t, old.lead_id, 'trg_sale_after_update');
+      }
       if (resource === 'leads' && row.status !== old.status) {
         this.logLeadStatus(id, old.status, row.status);
         t.add('TRIGGER', 'lead_status_log', `trg_lead_status_log: ${old.status} → ${row.status} written to the history`);
@@ -302,6 +312,7 @@ const Mock = {
       const before = resource === 'payments' ? this.lockInvoice(t, row.invoice_id).status : null;
       t.run('DELETE', table, `DELETE FROM ${table} WHERE ${ID_KEYS[resource]} = %s`, `Remove ${label} #${id}`, () => this.deleteRow(resource, id));
       if (before) this.noteStatus(t, 'trg_payment_after_delete', row.invoice_id, before);
+      if (resource === 'sales') this.reopenLead(t, row.lead_id, 'trg_sale_after_delete');
     });
     return { ok: true };
   },
@@ -316,9 +327,22 @@ const Mock = {
 
   // ---------------------------------------------------------------- accounts
 
-  async hash(text) {
-    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+  // Demo accounts live in this browser. Their passwords are stored salted and slow to guess, like on the server.
+  async hash(password, salt = this.hex(crypto.getRandomValues(new Uint8Array(16)))) {
+    const text = new TextEncoder();
+    const key = await crypto.subtle.importKey('raw', text.encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: text.encode(salt), iterations: 210000 }, key, 256);
+    return `${salt}:${this.hex(new Uint8Array(bits))}`;
+  },
+  hex: bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join(''),
+
+  // Seeded users (04_seed.sql) use password123; accounts made in demo mode use their own password.
+  async rightPassword(user, password) {
+    const saved = user.demo_hash;
+    if (!saved) return password === 'password123';
+    if (saved.includes(':')) return saved === await this.hash(password, saved.split(':')[0]);
+    // Saved by an older version of this page.
+    return saved === this.hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password))));
   },
 
   async withHash(resource, record) {
@@ -334,8 +358,7 @@ const Mock = {
   async login(email, password) {
     this.reload();
     const user = MOCK.users.find(u => u.email === String(email).trim().toLowerCase());
-    // Seeded users (04_seed.sql) use password123; accounts made in demo mode use their own password.
-    const ok = user && (user.demo_hash ? user.demo_hash === await this.hash(password) : password === 'password123');
+    const ok = user && await this.rightPassword(user, password);
     if (!ok) throw Object.assign(new Error('Invalid email or password'), { status: 401 });
     if (user.status === 'Pending') throw Object.assign(new Error('This account is waiting for approval by an Admin'), { status: 403 });
     return { user: this.publicUser(user) };
@@ -348,8 +371,7 @@ const Mock = {
     if (!name) throw new Error('Enter your name (up to 100 characters)');
     let demo_hash;
     if (new_password) {
-      const right = user.demo_hash ? user.demo_hash === await this.hash(current_password) : current_password === 'password123';
-      if (!right) throw new Error('The current password is wrong');
+      if (!await this.rightPassword(user, current_password)) throw new Error('The current password is wrong');
       if (new_password.length < 8) throw new Error('Password must be at least 8 characters');
       demo_hash = await this.hash(new_password);
     }
@@ -513,12 +535,21 @@ const Mock = {
   },
 
   // What trg_sale_converts_lead and trg_lead_status_log do after a sale.
-  convertLead(t, lead) {
+  convertLead(t, lead, trigger = 'trg_sale_converts_lead') {
     if (lead.status === 'Converted') return;
-    t.add('TRIGGER', 'lead', `trg_sale_converts_lead: lead status ${lead.status} → Converted`);
+    t.add('TRIGGER', 'lead', `${trigger}: lead status ${lead.status} → Converted`);
     t.add('TRIGGER', 'lead_status_log', 'trg_lead_status_log: status change written to the history');
     this.logLeadStatus(lead.lead_id, lead.status, 'Converted');
     lead.status = 'Converted';
+  },
+
+  // A lead whose sale was deleted or moved to another lead goes back to Contacted.
+  reopenLead(t, leadId, trigger) {
+    const lead = this.find('leads', leadId);
+    if (lead.status !== 'Converted') return;
+    t.add('TRIGGER', 'lead', `${trigger}: lead #${leadId} → Contacted`);
+    this.logLeadStatus(leadId, 'Converted', 'Contacted');
+    lead.status = 'Contacted';
   },
 
   customerPay({ invoice_id, amount, payment_method }) {

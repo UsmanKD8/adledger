@@ -8,46 +8,51 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
 </head>
-<body>
-  <div class="auth-page">
-    <main class="auth-main">
-      <div class="auth-bar"><a class="brand" href="index.html"><img class="logo" src="assets/img/logo.svg" alt="">AdLedger</a><span class="theme-slot"></span></div>
-      <div class="auth-card">
-        <section id="stepRoles">
-          <h1 class="auth-title">Sign in</h1>
-          <p class="pick-label">Choose your type of account.</p>
-          <div class="choices">
-            <button type="button" class="choice" data-role="Customer"><span><b>Sign in as Customer</b><small>Your campaigns, leads and invoices</small></span></button>
-            <button type="button" class="choice" data-role="Admin"><span><b>Sign in as Admin</b><small>Agency staff: Admin, Manager and Sales</small></span></button>
-            <button type="button" class="choice" data-role="Developer"><span><b>Sign in as Dev</b><small>Database, transactions and diagrams</small></span></button>
-          </div>
-        </section>
-
-        <section id="stepForm" hidden>
-          <button type="button" class="back-link" data-go="stepRoles">← Back</button>
-          <h1 class="auth-title" id="formTitle">Sign in</h1>
-          <p class="pick-label">Enter the email and password of your account.</p>
-          <form id="loginForm">
-            <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
-            <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
-            <button class="btn btn-primary" type="submit">Sign in</button>
-          </form>
+<body class="auth">
+  <main class="auth-card">
+    <div class="auth-progress" id="progress" hidden></div>
+    <div class="auth-intro">
+      <a href="index.html" aria-label="AdLedger home page"><img class="logo" src="assets/img/logo.svg" alt=""></a>
+      <h1 id="title" aria-live="polite">Sign in</h1>
+      <p id="subtitle">Choose your type of account</p>
+      <button type="button" class="account-chip" id="chip" hidden title="Use another email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.500 20c.7-3.500 3.700-5 7.500-5s6.800 1.500 7.500 5"/></svg><span></span></button>
+    </div>
+    <div class="auth-steps" id="steps">
+      <section data-step="role">
+        <div class="accounts">
+          <button type="button" class="account" data-role="Customer" data-icon="building"><span class="who"><b>Customer</b><small>Your campaigns, leads and invoices</small></span></button>
+          <button type="button" class="account" data-role="Admin" data-icon="people"><span class="who"><b>Admin</b><small>Agency staff: Admin, Manager and Sales</small></span></button>
+          <button type="button" class="account" data-role="Developer" data-icon="terminal"><span class="who"><b>Dev</b><small>Database, transactions and diagrams</small></span></button>
+        </div>
+        <div class="auth-acts"><a class="text-btn" href="signup.html">Create account</a></div>
+      </section>
+      <form id="loginForm" novalidate>
+        <section data-step="email" hidden>
+          <label class="float"><input name="email" placeholder=" " type="email" autocomplete="username" maxlength="120" required><span>Email</span></label>
+          <p class="field-msg" data-for="email" data-hint=""></p>
+          <div class="auth-acts"><button type="button" class="text-btn" data-back>Back</button><button type="submit" class="btn btn-primary">Next</button></div>
           <div class="sample">
             <p id="sampleText"></p>
-            <div class="sample-btns" id="sampleBtns"></div>
+            <div class="accounts" id="sampleBtns"></div>
           </div>
         </section>
-        <p class="auth-switch">New here? <a href="signup.html">Create an account</a></p>
-      </div>
-    </main>
-    <aside class="auth-side"><h2>Every rupee of ad spend, followed to the sale it produced.</h2><img class="light-pic" src="assets/img/dashboard.webp" alt=""><img class="dark-pic" src="assets/img/dashboard-dark.webp" alt="" loading="lazy"></aside>
-  </div>
+        <section data-step="password" hidden>
+          <label class="float"><input name="password" placeholder=" " type="password" autocomplete="current-password" required><span>Enter your password</span></label>
+          <p class="field-msg" data-for="password" data-hint=""></p>
+          <label class="show-pw"><input type="checkbox" data-show>Show password</label>
+          <div class="auth-acts"><button type="button" class="text-btn" data-back>Back</button><button type="submit" class="btn btn-primary">Sign in</button></div>
+        </section>
+      </form>
+    </div>
+  </main>
+  <footer class="auth-foot"><a href="index.html">Home</a><a href="demo.html">Project tour</a><span class="theme-slot"></span></footer>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/mock-data.js"></script>
   <script src="assets/js/api.js"></script>
   <script src="assets/js/mock-api.js"></script>
   <script src="assets/js/ui.js"></script>
   <script src="assets/js/layout.js"></script>
+  <script src="assets/js/auth-steps.js"></script>
   <script src="assets/js/pages/login.js"></script>
 </body>
 </html>

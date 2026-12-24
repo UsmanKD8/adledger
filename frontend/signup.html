@@ -8,51 +8,62 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
 </head>
-<body>
-  <div class="auth-page">
-    <main class="auth-main">
-      <div class="auth-bar"><a class="brand" href="index.html"><img class="logo" src="assets/img/logo.svg" alt="">AdLedger</a><span class="theme-slot"></span></div>
-      <div class="auth-card">
-        <section id="stepRoles">
-          <h1 class="auth-title">Create an account</h1>
-          <p class="pick-label">Who is the account for?</p>
-          <div class="choices">
-            <button type="button" class="choice" data-role="Customer"><span><b>Sign up as Customer</b><small>For your company. Ready at once</small></span></button>
-            <button type="button" class="choice" data-role="Admin"><span><b>Sign up as Admin</b><small>For agency staff. An Admin approves it</small></span></button>
-            <button type="button" class="choice" data-role="Developer"><span><b>Sign up as Dev</b><small>For developers. An Admin approves it</small></span></button>
+<body class="auth">
+  <main class="auth-card">
+    <div class="auth-progress" id="progress" hidden></div>
+    <div class="auth-intro">
+      <a href="index.html" aria-label="AdLedger home page"><img class="logo" src="assets/img/logo.svg" alt=""></a>
+      <h1 id="title" aria-live="polite">Create an AdLedger account</h1>
+      <p id="subtitle">Who is the account for?</p>
+      <button type="button" class="account-chip" id="chip" hidden title="Use another email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.500 20c.7-3.500 3.700-5 7.500-5s6.800 1.500 7.500 5"/></svg><span></span></button>
+    </div>
+    <div class="auth-steps" id="steps">
+      <section data-step="role">
+        <div class="accounts">
+          <button type="button" class="account" data-role="Customer" data-icon="building"><span class="who"><b>Customer</b><small>For your company. Ready at once</small></span></button>
+          <button type="button" class="account" data-role="Admin" data-icon="people"><span class="who"><b>Admin</b><small>For agency staff. An Admin approves it</small></span></button>
+          <button type="button" class="account" data-role="Developer" data-icon="terminal"><span class="who"><b>Dev</b><small>For developers. An Admin approves it</small></span></button>
+        </div>
+        <div class="auth-acts"><a class="text-btn" href="signin.html">Sign in instead</a></div>
+      </section>
+      <form id="signupForm" novalidate>
+        <section data-step="name" hidden>
+          <label class="float"><input name="full_name" placeholder=" " maxlength="100" autocomplete="name" required><span>Full name</span></label>
+          <p class="field-msg" data-for="full_name" data-hint=""></p>
+          <div id="companyField">
+          <label class="float"><input name="company_name" placeholder=" " maxlength="120" autocomplete="organization" required><span>Company</span></label>
+          <p class="field-msg" data-for="company_name" data-hint=""></p>
           </div>
+          <div class="auth-acts"><button type="button" class="text-btn" data-back>Back</button><button type="submit" class="btn btn-primary">Next</button></div>
         </section>
-
-        <section id="stepForm" hidden>
-          <button type="button" class="back-link" id="back">← Back</button>
-          <h1 class="auth-title" id="formTitle">Sign up</h1>
-          <p class="pick-label" id="formNote"></p>
-          <form id="signupForm">
-            <label class="field"><span>Full name</span><input name="full_name" maxlength="100" autocomplete="name" required></label>
-            <label class="field" id="companyField"><span>Company</span><input name="company_name" maxlength="120" autocomplete="organization" required></label>
-            <label class="field"><span>Email</span><input name="email" type="email" maxlength="120" autocomplete="email" required></label>
-            <label class="field"><span>Password</span><input name="password" type="password" minlength="8" autocomplete="new-password" required><small>At least 8 characters</small></label>
-            <label class="field"><span>Confirm password</span><input name="confirm" type="password" minlength="8" autocomplete="new-password" required></label>
-            <button class="btn btn-primary" type="submit">Create account</button>
-          </form>
+        <section data-step="email" hidden>
+          <label class="float"><input name="email" placeholder=" " type="email" maxlength="120" autocomplete="username" required><span>Email</span></label>
+          <p class="field-msg" data-for="email" data-hint="You sign in with this email">You sign in with this email</p>
+          <div class="auth-acts"><button type="button" class="text-btn" data-back>Back</button><button type="submit" class="btn btn-primary">Next</button></div>
         </section>
-
-        <section id="stepDone" hidden>
-          <h1 class="auth-title">Waiting for approval</h1>
-          <p class="pick-label">Your account is saved. You can sign in after an Admin opens User Accounts and sets it to Active.</p>
-          <a class="btn btn-primary" href="signin.html">Go to sign in</a>
+        <section data-step="password" hidden>
+          <label class="float"><input name="password" placeholder=" " type="password" minlength="8" autocomplete="new-password" required><span>Password</span></label>
+          <p class="field-msg" data-for="password" data-hint="At least 8 characters">At least 8 characters</p>
+          <label class="float"><input name="confirm" placeholder=" " type="password" autocomplete="new-password" required><span>Confirm password</span></label>
+          <p class="field-msg" data-for="confirm" data-hint=""></p>
+          <label class="show-pw"><input type="checkbox" data-show>Show password</label>
+          <div class="auth-acts"><button type="button" class="text-btn" data-back>Back</button><button type="submit" class="btn btn-primary">Create account</button></div>
         </section>
-        <p class="auth-switch">Already have an account? <a href="signin.html">Sign in</a></p>
-      </div>
-    </main>
-    <aside class="auth-side"><h2>Start with your first campaign. The reports fill themselves in.</h2><img class="light-pic" src="assets/img/dashboard.webp" alt=""><img class="dark-pic" src="assets/img/dashboard-dark.webp" alt="" loading="lazy"></aside>
-  </div>
+      </form>
+      <section data-step="done" hidden>
+        <p>You can sign in after an Admin opens User Accounts and approves the account.</p>
+        <div class="auth-acts"><span></span><a class="btn btn-primary" href="signin.html">Go to sign in</a></div>
+      </section>
+    </div>
+  </main>
+  <footer class="auth-foot"><a href="index.html">Home</a><a href="demo.html">Project tour</a><span class="theme-slot"></span></footer>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/mock-data.js"></script>
   <script src="assets/js/api.js"></script>
   <script src="assets/js/mock-api.js"></script>
   <script src="assets/js/ui.js"></script>
   <script src="assets/js/layout.js"></script>
+  <script src="assets/js/auth-steps.js"></script>
   <script src="assets/js/pages/signup.js"></script>
 </body>
 </html>

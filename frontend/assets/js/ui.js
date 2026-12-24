@@ -94,6 +94,7 @@ const UI = {
     UI.lastData = null;
     try {
       await fn();
+      UI.enter(document.getElementById('content'));
       if (live) UI.keepFresh(fn);
     } catch (err) {
       const content = document.getElementById('content');
@@ -105,6 +106,26 @@ const UI = {
         </div>`;
       content.querySelector('button').addEventListener('click', () => UI.loadPage(fn, live));
     }
+  },
+
+  // The first time a page is drawn, its parts rise in and the key figures count up.
+  enter(content) {
+    if (document.hidden || !motionOn()) return;
+    content.classList.add('enter');
+    setTimeout(() => content.classList.remove('enter'), 1100);
+    content.querySelectorAll('.kpi .value').forEach(el => {
+      const text = el.textContent;
+      const [, before, digits, after] = text.match(/^([^\d-]*)(\d[\d,]*)(.*)$/) || [];
+      const target = Number(digits?.replace(/,/g, ''));
+      if (!target || after) return; // "8.4.9" or "0.7 ms" is not a number to count to
+      const start = performance.now();
+      const tick = now => {
+        const part = Math.min(1, (now - start) / 650);
+        el.textContent = part < 1 ? before + UI.num(target * (1 - (1 - part) ** 3)) : text;
+        if (part < 1 && el.isConnected) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
   },
 
   // Repeats a load function, but never while the tab is hidden or a form is open.
@@ -144,17 +165,27 @@ const UI = {
   toast(msg, type = 'ok') {
     const t = document.createElement('div');
     t.className = `toast toast-${type}`;
+    t.setAttribute('role', type === 'err' ? 'alert' : 'status');
     t.textContent = msg;
-    document.body.appendChild(t);
-    setTimeout(() => t.remove(), 2600);
+    let stack = document.querySelector('.toasts');
+    if (!stack) {
+      stack = document.createElement('div');
+      stack.className = 'toasts';
+      document.body.appendChild(stack);
+    }
+    stack.appendChild(t);
+    // Long messages stay longer.
+    const time = Math.max(2600, msg.length * 60);
+    setTimeout(() => t.classList.add('leaving'), time);
+    setTimeout(() => t.remove(), time + 260);
   },
 
   openModal(title, bodyHtml, onSubmit, submitLabel = 'Save') {
     const wrap = document.createElement('div');
     wrap.className = 'modal-backdrop';
     wrap.innerHTML = `
-      <form class="modal">
-        <div class="modal-head"><h2>${UI.esc(title)}</h2><button type="button" class="icon-btn" data-close>&times;</button></div>
+      <form class="modal" role="dialog" aria-modal="true" aria-label="${UI.esc(title)}">
+        <div class="modal-head"><h2>${UI.esc(title)}</h2><button type="button" class="icon-btn" data-close aria-label="Close">&times;</button></div>
         <div class="modal-body">${bodyHtml}</div>
         <div class="modal-foot">
           <button type="button" class="btn" data-close>Cancel</button>
@@ -164,7 +195,10 @@ const UI = {
     const onKey = e => { if (e.key === 'Escape') close(); };
     const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
     document.addEventListener('keydown', onKey);
-    wrap.addEventListener('click', e => { if (e.target === wrap || e.target.hasAttribute('data-close')) close(); });
+    // A click that starts inside the form (selecting text) and ends outside must not close it.
+    let pressed;
+    wrap.addEventListener('mousedown', e => { pressed = e.target; });
+    wrap.addEventListener('click', e => { if ((e.target === wrap && pressed === wrap) || e.target.hasAttribute('data-close')) close(); });
     wrap.querySelector('form').addEventListener('submit', async e => {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(e.target).entries());
@@ -216,13 +250,6 @@ const UI = {
       return r ? REF_LABEL[f.ref](r) : '';
     }
     return String(row[f.key] ?? '');
-  },
-
-  // Sign-in and sign-up: the picture beside the form shows what the chosen account opens.
-  rolePicture(role) {
-    const name = { Customer: 'customer', Developer: 'dev' }[role] || 'dashboard';
-    document.querySelector('.auth-side .light-pic').src = `assets/img/${name}.webp`;
-    document.querySelector('.auth-side .dark-pic').src = `assets/img/${name}-dark.webp`;
   },
 
   // Same rules as the backend (resources.py / crud.py), so users only see buttons that work.

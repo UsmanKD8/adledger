@@ -44,7 +44,7 @@ def clean_payload(res, data):
 
 
 def check_password(password):
-    if not password or len(password) < 8:
+    if not isinstance(password, str) or len(password) < 8:
         abort(400, description="Password must be at least 8 characters")
 
 
@@ -60,7 +60,7 @@ def visible(res, row):
 
 def lock_row(t, res, row_id):
     row = t.run("LOCK", res["table"].strip("`"),
-                f"SELECT * FROM {res['table']} WHERE {res['pk']} = %s FOR UPDATE",
+                f"SELECT {res.get('select', '*')} FROM {res['table']} WHERE {res['pk']} = %s FOR UPDATE",
                 (row_id,), f"Lock {res['label']} #{row_id}").fetchone()
     if row is None:
         abort(404, description="Record not found")
@@ -159,6 +159,9 @@ def update_row(resource, row_id):
         if resource == "leads" and data.get("status", old["status"]) != old["status"]:
             t.note_trigger("trg_lead_status_log", "lead_status_log",
                            f"{old['status']} → {data['status']} written to the history")
+        if resource == "sales" and str(data.get("lead_id", old["lead_id"])) != str(old["lead_id"]):
+            t.note_trigger("trg_sale_after_update", "lead",
+                           f"lead #{data['lead_id']} → Converted, lead #{old['lead_id']} → Contacted")
     return jsonify(fetch_one(res, row_id))
 
 
@@ -179,4 +182,6 @@ def delete_row(resource, row_id):
               (row_id,), f"Remove {res['label']} #{row_id}")
         if invoice:
             note_status(t, "trg_payment_after_delete", old["invoice_id"], invoice["status"])
+        if resource == "sales":
+            t.note_trigger("trg_sale_after_delete", "lead", f"lead #{old['lead_id']} → Contacted")
     return jsonify(ok=True)
