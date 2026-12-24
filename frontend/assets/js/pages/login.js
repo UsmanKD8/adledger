@@ -7,6 +7,12 @@ const CHOICES = {
   Developer: { roles: ['Developer'], email: 'dev@adledger.test' },
 };
 const LABEL = { Customer: 'Customer', Admin: 'Admin', Developer: 'Dev' };
+// One sample account per company, to compare: each opens only its own records.
+const COMPANIES = [
+  { name: 'Bloom Cosmetics', email: 'customer@adledger.test' },
+  { name: 'UrbanFit Gym', email: 'gym@adledger.test' },
+  { name: 'TechNest Store', email: 'store@adledger.test' },
+];
 const SAMPLE_PASSWORD = 'password123';
 const form = document.getElementById('loginForm');
 let chosen = null;
@@ -21,6 +27,13 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 function choose(role) {
   chosen = role;
   document.getElementById('formTitle').textContent = `Sign in as ${LABEL[chosen]}`;
+  const customer = chosen === 'Customer';
+  UI.rolePicture(chosen);
+  document.getElementById('sampleText').textContent = customer
+    ? 'Only looking around? Open a sample company. Each one sees only its own records.'
+    : 'Only looking around? Use the sample account.';
+  document.getElementById('sampleBtns').innerHTML = (customer ? COMPANIES : [{ name: 'Use the sample account', email: CHOICES[chosen].email }])
+    .map(c => `<button type="button" class="btn" data-sample="${c.email}">${c.name}</button>`).join('');
   show('stepForm');
 }
 document.querySelectorAll('[data-role]').forEach(b => {
@@ -29,8 +42,9 @@ document.querySelectorAll('[data-role]').forEach(b => {
 });
 // signin.html#Admin opens that form directly.
 if (Object.hasOwn(CHOICES, location.hash.slice(1))) choose(location.hash.slice(1));
-document.getElementById('sampleBtn').addEventListener('click', () => {
-  form.email.value = CHOICES[chosen].email;
+document.getElementById('sampleBtns').addEventListener('click', e => {
+  if (!e.target.dataset.sample) return;
+  form.email.value = e.target.dataset.sample;
   form.password.value = SAMPLE_PASSWORD;
   form.requestSubmit();
 });

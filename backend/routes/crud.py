@@ -48,6 +48,16 @@ def check_password(password):
         abort(400, description="Password must be at least 8 characters")
 
 
+def visible(res, row):
+    """
+    A client's private columns (the contacts of its leads) are left out for the
+    Admin. Sales and Manager still get them, because they call the leads.
+    """
+    if row and has_role("Admin"):
+        return {k: v for k, v in row.items() if k not in res.get("private", ())}
+    return row
+
+
 def lock_row(t, res, row_id):
     row = t.run("LOCK", res["table"].strip("`"),
                 f"SELECT * FROM {res['table']} WHERE {res['pk']} = %s FOR UPDATE",
@@ -59,7 +69,7 @@ def lock_row(t, res, row_id):
 
 def fetch_one(res, row_id):
     select = res.get("select", "*")
-    return query(f"SELECT {select} FROM {res['table']} WHERE {res['pk']} = %s", (row_id,), one=True)
+    return visible(res, query(f"SELECT {select} FROM {res['table']} WHERE {res['pk']} = %s", (row_id,), one=True))
 
 
 @bp.get("/<resource>")
@@ -67,7 +77,7 @@ def fetch_one(res, row_id):
 def list_rows(resource):
     res = get_resource(resource)
     select = res.get("select", "*")
-    return jsonify(query(f"SELECT {select} FROM {res['table']} ORDER BY {res['pk']}"))
+    return jsonify([visible(res, r) for r in query(f"SELECT {select} FROM {res['table']} ORDER BY {res['pk']}")])
 
 
 @bp.get("/<resource>/<int:row_id>")
@@ -120,7 +130,7 @@ def update_row(resource, row_id):
     res = get_resource(resource)
     check_write_access(res)
     raw = request.get_json(silent=True) or {}
-    data = clean_payload(res, raw)
+    data = visible(res, clean_payload(res, raw))  # what the Admin cannot see, the Admin cannot overwrite
     if resource == "users" and raw.get("password"):
         check_password(raw["password"])
         data["password_hash"] = generate_password_hash(raw["password"])
@@ -135,7 +145,7 @@ def update_row(resource, row_id):
     table = res["table"].strip("`")
     with Transaction(f"Edit {res['label']}") as t:
         old = lock_row(t, res, row_id)
-        check_unchanged(old, raw.get("_before"))
+        check_unchanged(visible(res, old), raw.get("_before"))
         invoices = {}
         if resource == "payments":
             for invoice_id in sorted({int(old["invoice_id"]), int(data.get("invoice_id") or old["invoice_id"])}):

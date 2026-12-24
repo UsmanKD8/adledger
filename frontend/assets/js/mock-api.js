@@ -223,6 +223,12 @@ const Mock = {
     return row;
   },
 
+  // The contacts of a lead are private to the client company, so the Admin gets the rows without them (as in crud.py).
+  list(resource) {
+    if (resource !== 'leads' || Session.get()?.role !== 'Admin') return [...MOCK[resource]];
+    return MOCK.leads.map(({ email, phone, ...lead }) => lead);
+  },
+
   create(resource, record) {
     const [table, label] = MOCK_TABLES[resource];
     record = this.cleanUser(resource, record);

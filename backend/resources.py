@@ -36,6 +36,7 @@ RESOURCES = {
         "table": "`lead`",  # LEAD is a reserved word in MySQL 8
         "pk": "lead_id",
         "columns": ["campaign_id", "lead_name", "email", "phone", "source", "lead_date", "status"],
+        "private": ["email", "phone"],  # belongs to the client company, see visible() in crud.py
     },
     "followups": {
         "label": "follow-up",

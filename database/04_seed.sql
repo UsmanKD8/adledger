@@ -19,7 +19,9 @@ INSERT INTO agency_user (user_id, full_name, email, password_hash, role, client_
 (2, 'Account Manager', 'manager@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Manager',   NULL),
 (3, 'Sales Rep',       'sales@adledger.test',   'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Sales',     NULL),
 (4, 'Dev User',        'dev@adledger.test',     'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Developer', NULL),
-(5, 'Sara Khan',       'customer@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Customer', 1);
+(5, 'Sara Khan',       'customer@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Customer', 1),
+(6, 'Ali Raza',        'gym@adledger.test',      'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Customer', 2),
+(7, 'Hina Malik',      'store@adledger.test',    'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Customer', 3);
 
 INSERT INTO campaign (campaign_id, client_id, campaign_name, platform, objective, start_date, end_date, budget, status) VALUES
 (1, 1, 'Summer Glow Launch',  'Meta',      'Leads',       '2026-06-01', '2026-06-30', 150000, 'Completed'),

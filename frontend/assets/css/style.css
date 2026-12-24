@@ -355,6 +355,7 @@ code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; }
 .choice:focus-visible, .back-link:focus-visible, .user-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .back-link { padding: 0; margin-bottom: 14px; border: 0; background: none; color: var(--link); font: inherit; cursor: pointer; }
 .sample { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+.sample-btns { display: grid; gap: 8px; }
 .sample p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 @media (max-width: 900px) { .auth-page { grid-template-columns: minmax(0, 1fr); } .auth-side { display: none; } .auth-main { padding: 20px; } }
 
@@ -377,6 +378,14 @@ code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; }
 .hero .btn.line { background: none; color: #fff; border-color: #8fb4d6; }
 .hero .btn.line:hover { background: var(--primary-dark); }
 .shot { margin: 0; }
+.views { min-width: 0; }
+.view-tabs { display: inline-flex; margin-bottom: 16px; border: 1px solid #8fb4d6; border-radius: 6px; overflow: hidden; }
+.view-tabs button { padding: 9px 18px; border: 0; background: none; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.view-tabs button[aria-pressed="true"] { background: #fff; color: #083b68; }
+.view-tabs button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.view-tabs button[aria-pressed="true"]:focus-visible { outline-color: #083b68; }
+.hero .view-note { max-width: none; margin: 16px 0 0; font-size: 15px; }
+.view-note a { color: #fff; font-weight: 650; text-decoration: underline; }
 .shot img { display: block; height: clamp(300px, 36vw, 470px); width: auto; max-width: none; border-radius: 6px; box-shadow: 0 24px 60px rgba(0, 20, 45, .45); }
 .band { padding: 80px 0; border-bottom: 1px solid var(--border); }
 .band.soft { background: var(--bg); }

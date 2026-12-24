@@ -25,11 +25,17 @@ These sample accounts all use the password `password123` (from `database/04_seed
 
 | Email | Role | Can do |
 |---|---|---|
-| `admin@adledger.test` | Admin | everything, including managing users |
+| `admin@adledger.test` | Admin | everything, including managing users; lead contacts are hidden |
 | `manager@adledger.test` | Manager | add, edit and delete everything except users |
 | `sales@adledger.test` | Sales | add and edit, but cannot delete |
 | `dev@adledger.test` | Developer | Developer Dashboard, Transaction Monitor, ERD & DFD |
 | `customer@adledger.test` | Customer | only Bloom Cosmetics: campaigns, ad spend, leads, sales, tasks and invoices |
+| `gym@adledger.test` | Customer | only UrbanFit Gym |
+| `store@adledger.test` | Customer | only TechNest Store |
+
+A company never sees another company's records; the server filters every request by the account's company.
+The Admin sees the totals and records of all companies, but not the email and phone of a company's leads.
+Those are private to the company; Manager and Sales still see them because they call the leads.
 
 ## 2. Live website status (21 Dec 2026)
 
@@ -53,7 +59,7 @@ Aiven ends its free MySQL plan on 21 December 2026, so the project moves to **Fi
 3. Vercel → project `adledger-api` → Settings → Environment Variables → add `DATABASE_URL` with the same link, and delete
    the old `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL` and `DB_SSL_CA`.
 4. Vercel → `adledger-api` → Deployments → newest → ⋯ → **Redeploy**.
-5. Sign in as `admin@adledger.test` and give the five sample accounts new passwords (User Accounts → Edit),
+5. Sign in as `admin@adledger.test` and give the seven sample accounts new passwords (User Accounts → Edit),
    because `password123` is written in the public code.
 
 Free plans are used everywhere. Nothing is paid.
@@ -132,7 +138,7 @@ Run in this order: `01_schema.sql`, `02_triggers.sql`, `03_views.sql`, `04_seed.
 | `01_schema.sql` | 13 tables with PK, FK, NOT NULL, UNIQUE, CHECK and DEFAULT constraints |
 | `02_triggers.sql` | 1 stored procedure and 10 triggers: invoice status (Unpaid / Partial / Paid / Overdue), overpayment block, invoice total check, lead status history, sale → lead Converted, no sale for a Lost lead |
 | `03_views.sql` | 7 views and 1 procedure: campaign performance (cost per lead, cost per customer, conversion rate, ROAS), invoice balance, outstanding invoices, client summary, leads by status, dashboard summary, transaction monitor |
-| `04_seed.sql` | sample data: 5 users, 4 clients, 5 campaigns, 11 leads, 5 sales, 4 invoices and more |
+| `04_seed.sql` | sample data: 7 users, 4 clients, 5 campaigns, 11 leads, 5 sales, 4 invoices and more |
 | `05_queries.sql` | 10 report queries: multi-table JOINs, LEFT JOIN, GROUP BY / HAVING, subqueries, correlated subquery, NOT EXISTS, CTE, window functions |
 | `06_transactions.sql` | COMMIT, ROLLBACK, SAVEPOINT, and a procedure that rolls back by itself on an error |
 | `07_indexes.sql` | 9 indexes on date and status columns |

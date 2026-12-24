@@ -8,6 +8,8 @@ const MOCK = {
     { user_id: 3, full_name: 'Sales Rep', email: 'sales@adledger.test', role: 'Sales', client_id: null, status: 'Active' },
     { user_id: 4, full_name: 'Dev User', email: 'dev@adledger.test', role: 'Developer', client_id: null, status: 'Active' },
     { user_id: 5, full_name: 'Sara Khan', email: 'customer@adledger.test', role: 'Customer', client_id: 1, status: 'Active' },
+    { user_id: 6, full_name: 'Ali Raza', email: 'gym@adledger.test', role: 'Customer', client_id: 2, status: 'Active' },
+    { user_id: 7, full_name: 'Hina Malik', email: 'store@adledger.test', role: 'Customer', client_id: 3, status: 'Active' },
   ],
   clients: [
     { client_id: 1, company_name: 'Bloom Cosmetics', contact_person: 'Sara Khan', email: 'sara@bloom.test', phone: '0300-1111111', industry: 'Beauty', status: 'Active' },
@@ -130,5 +132,11 @@ const MOCK_KEY = 'adledger_mock_v3';
 try {
   ['adledger_mock', 'adledger_mock_v2'].forEach(k => localStorage.removeItem(k)); // data saved by an older version
   const saved = JSON.parse(localStorage.getItem(MOCK_KEY));
-  if (saved) Object.assign(MOCK, saved);
+  if (saved) {
+    const samples = MOCK.users;
+    Object.assign(MOCK, saved);
+    // Data saved before the gym and store accounts existed: add them with the next free number.
+    samples.filter(u => u.user_id > 5 && !MOCK.users.some(x => x.email === u.email))
+      .forEach(u => MOCK.users.push({ ...u, user_id: Math.max(...MOCK.users.map(x => x.user_id)) + 1 }));
+  }
 } catch { /* keep the sample data */ }

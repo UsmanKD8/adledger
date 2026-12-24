@@ -39,7 +39,15 @@
             <a class="btn btn-lg line" href="signin.html">Sign in</a>
           </div>
         </div>
-        <figure class="shot"><img class="light-pic" src="assets/img/dashboard.webp" width="1366" height="820" alt="The AdLedger dashboard: key figures, and ad spend compared with revenue for each campaign"><img class="dark-pic" src="assets/img/dashboard-dark.webp" width="1366" height="820" alt="The AdLedger dashboard: key figures, and ad spend compared with revenue for each campaign" loading="lazy"></figure>
+        <div class="views">
+          <div class="view-tabs" role="group" aria-label="Choose a view">
+            <button type="button" data-view="admin" aria-pressed="true">Admin view</button>
+            <button type="button" data-view="customer" aria-pressed="false">Company view</button>
+          </div>
+          <figure class="shot" data-shot="admin"><img class="light-pic" src="assets/img/dashboard.webp" width="1366" height="820" alt="The AdLedger dashboard: key figures, and ad spend compared with revenue for each campaign"><img class="dark-pic" src="assets/img/dashboard-dark.webp" width="1366" height="820" alt="The AdLedger dashboard: key figures, and ad spend compared with revenue for each campaign" loading="lazy"></figure>
+          <figure class="shot" data-shot="customer" hidden><img class="light-pic" src="assets/img/customer.webp" width="1366" height="820" alt="The customer overview of Bloom Cosmetics: only its own campaigns, leads and balance" loading="lazy"><img class="dark-pic" src="assets/img/customer-dark.webp" width="1366" height="820" alt="The customer overview of Bloom Cosmetics: only its own campaigns, leads and balance" loading="lazy"></figure>
+          <p class="view-note"><span id="viewText">The agency sees the totals of every company.</span> <a id="viewLink" href="signin.html#Admin">Open the Admin view</a></p>
+        </div>
       </div>
     </section>
 
@@ -63,7 +71,7 @@
         <p>The server checks every request, so a company can only ever open its own records.</p>
         <div class="roles">
           <div><h3>Customers</h3><ul><li>Run campaigns and record ad spend</li><li>Add leads and close sales</li><li>View, pay and print invoices</li></ul><a class="btn btn-primary" href="signup.html#Customer">Sign up as Customer</a></div>
-          <div><h3>Agency staff</h3><ul><li>Manage every client and campaign</li><li>Bill clients and follow late invoices</li><li>Approve accounts and set roles</li></ul><a class="btn" href="signin.html#Admin">Sign in as Admin</a></div>
+          <div><h3>Agency staff</h3><ul><li>Compare every client and campaign</li><li>Bill clients and follow late invoices</li><li>Approve accounts and set roles</li></ul><a class="btn" href="signin.html#Admin">Sign in as Admin</a></div>
           <div><h3>Developers</h3><ul><li>Watch each database transaction, step by step</li><li>Study the ERD and data flow diagrams</li><li>Check tables, triggers and API routes</li></ul><a class="btn" href="signin.html#Developer">Sign in as Dev</a></div>
         </div>
       </div>

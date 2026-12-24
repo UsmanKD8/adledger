@@ -37,7 +37,7 @@ const API = {
   },
 
   list(resource) {
-    if (CONFIG.USE_MOCK) return this.mock(() => [...MOCK[resource]]);
+    if (CONFIG.USE_MOCK) return this.mock(() => Mock.list(resource));
     return this.request(`/${resource}`);
   },
 

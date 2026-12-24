@@ -56,7 +56,8 @@ mysql -u root -p < 07_indexes.sql
 
 Seeded test logins (all use password `password123`):
 `admin@adledger.test` (Admin), `manager@adledger.test` (Manager), `sales@adledger.test` (Sales),
-`dev@adledger.test` (Developer), `customer@adledger.test` (Customer).
+`dev@adledger.test` (Developer), and one customer per company: `customer@adledger.test` (Bloom Cosmetics),
+`gym@adledger.test` (UrbanFit Gym), `store@adledger.test` (TechNest Store).
 
 ## 2. Backend (Flask)
 

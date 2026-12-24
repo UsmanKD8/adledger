@@ -11,6 +11,7 @@ document.querySelectorAll('[data-role]').forEach(b => { b.insertAdjacentHTML('be
 document.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', () => {
   role = b.dataset.role;
   const customer = role === 'Customer';
+  UI.rolePicture(role);
   document.getElementById('formTitle').textContent = b.querySelector('b').textContent;
   document.getElementById('formNote').textContent = customer
     ? 'This creates an account for your company.' : 'An Admin must approve this account before you can sign in.';

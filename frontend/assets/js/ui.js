@@ -218,6 +218,13 @@ const UI = {
     return String(row[f.key] ?? '');
   },
 
+  // Sign-in and sign-up: the picture beside the form shows what the chosen account opens.
+  rolePicture(role) {
+    const name = { Customer: 'customer', Developer: 'dev' }[role] || 'dashboard';
+    document.querySelector('.auth-side .light-pic').src = `assets/img/${name}.webp`;
+    document.querySelector('.auth-side .dark-pic').src = `assets/img/${name}-dark.webp`;
+  },
+
   // Same rules as the backend (resources.py / crud.py), so users only see buttons that work.
   can(action, resource) {
     const role = Session.get()?.role;
@@ -228,7 +235,8 @@ const UI = {
   /**
    * Builds a full list/add/edit/delete page from a config object:
    * { resource, title, singular, fields: [{ key, label, type, required, ref, options, money, badge, table, form }] }
-   * table: false hides the field in the list, form: false hides it in the form.
+   * table: false hides the field in the list, form: false hides it in the form,
+   * createOnly: true shows it only when a new record is added.
    */
   crudPage(cfg) {
     return UI.loadPage(() => UI.buildCrudPage(cfg));
@@ -295,7 +303,7 @@ const UI = {
     const load = async () => { await fetchAll(); if (UI.changed([rows, refs])) render(); };
 
     const openForm = row => {
-      const body = `<div class="form-grid">${cfg.fields.filter(f => f.form !== false)
+      const body = `<div class="form-grid">${cfg.fields.filter(f => f.form !== false && !(row && f.createOnly))
         .map(f => UI.fieldInput(f, row?.[f.key], refs, !row)).join('')}</div>`;
       UI.openModal(`${row ? 'Edit' : 'Add'} ${cfg.singular}`, body, async data => {
         if (row) await API.update(cfg.resource, row[idKey], data, row);
