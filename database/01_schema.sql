@@ -25,7 +25,9 @@ CREATE TABLE client (
 
 -- ---------------------------------------------------------------------
 -- Agency_User : everyone who can log in. Staff roles are Admin, Manager
--- and Sales; Developer sees only the technical pages; a Customer account
+-- and Sales. Five team roles each do one main task of the agency: Strategist,
+-- Content Creator, Ads Specialist, Community Manager and Analyst.
+-- Developer sees only the technical pages; a Customer account
 -- belongs to one client and sees only that client's data. An Admin or
 -- Developer who signs up stays Pending (no access) until an Admin approves.
 -- (RESTRICT on the FK: MySQL does not allow CASCADE on a CHECK column.)
@@ -35,7 +37,8 @@ CREATE TABLE agency_user (
     full_name      VARCHAR(100) NOT NULL,
     email          VARCHAR(120) NOT NULL UNIQUE,
     password_hash  VARCHAR(255) NOT NULL,
-    role           ENUM('Admin', 'Manager', 'Sales', 'Developer', 'Customer') NOT NULL DEFAULT 'Sales',
+    role           ENUM('Admin', 'Manager', 'Sales', 'Developer', 'Customer',
+                        'Strategist', 'Content Creator', 'Ads Specialist', 'Community Manager', 'Analyst') NOT NULL DEFAULT 'Sales',
     client_id      INT,
     status         ENUM('Active', 'Pending') NOT NULL DEFAULT 'Active',
     created_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -217,6 +220,21 @@ CREATE TABLE transaction_step (
     PRIMARY KEY (txn_id, step_no),
     CONSTRAINT fk_step_txn FOREIGN KEY (txn_id)
         REFERENCES transaction_log (txn_id) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Site_Setting : colours, texts and menus a Developer changed in the
+-- Website Editor. No row means the original design.
+-- ---------------------------------------------------------------------
+CREATE TABLE site_setting (
+    area        ENUM('website', 'admin', 'customer', 'dev') NOT NULL,
+    name        VARCHAR(40) NOT NULL,             -- main, theme, notice, label:campaigns ...
+    value       VARCHAR(300) NOT NULL,
+    updated_by  INT,
+    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (area, name),
+    CONSTRAINT fk_setting_user FOREIGN KEY (updated_by)
+        REFERENCES agency_user (user_id) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE = InnoDB;
 
 -- InnoDB already indexes PK, UNIQUE and FK columns.

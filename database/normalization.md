@@ -72,6 +72,7 @@ to avoid NULLs; `sale.lead_id` is UNIQUE because a lead has at most one sale.
 - lead_status_log (**log_id**, *lead_id*, old_status, new_status, changed_at), an audit table filled by a trigger
 - transaction_log (**txn_id**, *user_id*, txn_name, status, started_at, duration_ms, error_message)
 - transaction_step (***txn_id*, step_no**, action, table_name, detail, sql_text, result)
+- site_setting (**area, name**, value, *updated_by*, updated_at)
 
 Cardinality is shown in [erd.png](erd.png) (Crow's Foot) and [erd-chen.png](erd-chen.png) (Chen). Every relationship is one-to-many, except lead to sale, which is one to zero-or-one.
 

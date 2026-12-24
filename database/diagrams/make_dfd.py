@@ -73,7 +73,7 @@ KEY = "Dark box = external entity · rounded box = process · open box = data st
 
 
 def level_0():
-    d = Diagram("AdLedger – DFD Level 0 (context diagram)", KEY + " Agency staff = Admin, Manager and Sales.", 1300, 640)
+    d = Diagram("AdLedger – DFD Level 0 (context diagram)", KEY + " Agency staff = Admin, Manager, Sales and the five team roles.", 1300, 640)
     d.external(60, 190, 190, 150, "Customer")
     d.external(1050, 190, 190, 150, "Agency staff")
     d.external(555, 490, 190, 80, "Developer")
@@ -82,21 +82,21 @@ def level_0():
     d.flow([(540, 300), (250, 300)], "campaign results, invoices,\npayment result", (395, 273))
     d.flow([(1050, 215), (760, 215)], "login details, clients, campaigns,\nad spend, leads, sales,\ninvoices, payments", (905, 178))
     d.flow([(760, 310), (1050, 310)], "dashboards and reports")
-    d.flow([(600, 490), (600, 370)], "login details,\ndemo request", (535, 430))
+    d.flow([(600, 490), (600, 370)], "login details,\ndemo request, design", (535, 430))
     d.flow([(700, 370), (700, 490)], "transaction steps,\ndatabase status", (770, 430))
     d.save("dfd-level-0")
 
 
 def level_1():
     d = Diagram("AdLedger – DFD Level 1", KEY + " A box drawn twice is the same entity or store. "
-                "Admin is agency staff and may also use process 6.0.", 1500, 1180)
+                "Admin is agency staff and may also use process 6.0.", 1500, 1310)
     px, pw, sx, sw = 480, 230, 930, 250
     d.external(40, 90, 170, 45, "Customer")
     d.external(40, 147, 170, 45, "Developer")
     d.external(40, 205, 170, 400, "Agency staff")
     d.external(40, 625, 170, 240, "Customer")
     d.external(40, 885, 170, 60, "Agency staff")
-    d.external(40, 985, 170, 120, "Developer")
+    d.external(40, 985, 170, 250, "Developer")
 
     d.process(px, 90, pw, 135, "1.0", "Accounts and login")
     d.process(px, 265, pw, 110, "2.0", "Campaigns and\nad spend")
@@ -104,6 +104,7 @@ def level_1():
     d.process(px, 565, pw, 140, "4.0", "Billing and payments")
     d.process(px, 770, pw, 170, "5.0", "Reports and\ndashboards")
     d.process(px, 985, pw, 120, "6.0", "Transaction\nmonitoring")
+    d.process(px, 1135, pw, 100, "7.0", "Website Editor")
 
     d.store(sx, 90, sw, 60, "D1", "Users")
     d.store(sx, 265, sw, 60, "D2", "Clients and campaigns")
@@ -113,7 +114,8 @@ def level_1():
     d.store(sx, 833, sw, 44, "D3", "Leads and sales")
     d.store(sx, 896, sw, 44, "D4", "Invoices and payments")
     d.store(sx, 985, sw, 44, "D4", "Invoices and payments")
-    d.store(1290, 90, 170, 1015, "D5", "Transaction\nlog")
+    d.store(sx, 1138, sw, 44, "D6", "Site settings")
+    d.store(1290, 90, 170, 1145, "D5", "Transaction\nlog")
 
     L, R = px, px + pw
     d.flow([(210, 115), (L, 115)], "sign-up and login details")
@@ -141,6 +143,10 @@ def level_1():
     d.flow([(sx, 918), (R, 918)], "balances, due dates")
     d.flow([(R, 1007), (sx, 1007)], "demo invoice, payment")
     d.flow([(1290, 1075), (R, 1075)], "transaction steps", both=True)
+    d.flow([(210, 1160), (L, 1160)], "colours, texts, menus")
+    d.flow([(L, 1215), (210, 1215)], "design now in use")
+    d.flow([(R, 1160), (sx, 1160)], "settings", both=True)
+    d.flow([(R, 1215), (1290, 1215)], "transaction steps")
     d.save("dfd-level-1")
 
 

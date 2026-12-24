@@ -10,6 +10,21 @@ from db import query
 STAFF = ("Admin", "Manager", "Sales")
 TECHNICAL = ("Developer", "Admin")
 
+# One role for each main task of a social media marketing agency. A role reads and
+# writes only the records of its task; deleting stays with Admin and Manager.
+# The same list is in frontend/assets/js/layout.js.
+TEAM = {
+    "Strategist": {"read": {"clients", "campaigns", "deliverables", "users"}, "write": {"campaigns", "deliverables"}},
+    "Content Creator": {"read": {"campaigns", "deliverables", "users"}, "write": {"deliverables"}},
+    "Ads Specialist": {"read": {"campaigns", "ad_spend"}, "write": {"ad_spend"}},
+    "Community Manager": {"read": {"campaigns", "leads", "followups", "users"}, "write": {"leads", "followups"}},
+    "Analyst": {"read": {"campaigns", "ad_spend", "leads", "sales"}, "write": set()},
+}
+REPORT_READERS = (*STAFF, "Strategist", "Ads Specialist", "Analyst")
+CLIENT_REPORT_READERS = (*STAFF, "Strategist", "Analyst")  # this one shows unpaid balances
+# Who gets the email and phone of a lead: only the people who contact the leads.
+LEAD_CALLERS = ("Manager", "Sales", "Community Manager")
+
 
 def password_mark(password_hash):
     """Ties a session to the current password: after a password change, older sessions stop working."""

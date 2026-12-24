@@ -256,6 +256,7 @@ const UI = {
   can(action, resource) {
     const role = Session.get()?.role;
     if (resource === 'users' && role !== 'Admin') return false;
+    if (TEAM[role]) return action !== 'delete' && TEAM[role].write.includes(resource);
     return action === 'delete' ? role === 'Admin' || role === 'Manager' : true;
   },
 

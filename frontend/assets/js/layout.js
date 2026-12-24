@@ -2,6 +2,17 @@
 // decides which pages each role can open. The server checks the role again.
 const STAFF = ['Admin', 'Manager', 'Sales'];
 const TECHNICAL = ['Admin', 'Developer'];
+// One role for each main task of the agency (same list as TEAM in backend/utils/auth.py).
+const TEAM = {
+  Strategist: { task: 'Strategy and campaign planning', read: ['clients', 'campaigns', 'deliverables', 'users'], write: ['campaigns', 'deliverables'] },
+  'Content Creator': { task: 'Content creation: posts, copy and video', read: ['campaigns', 'deliverables', 'users'], write: ['deliverables'] },
+  'Ads Specialist': { task: 'Paid ads: spend, impressions and clicks', read: ['campaigns', 'ad_spend'], write: ['ad_spend'] },
+  'Community Manager': { task: 'Community: replying to and following up leads', read: ['campaigns', 'leads', 'followups', 'users'], write: ['leads', 'followups'] },
+  Analyst: { task: 'Analytics and reporting', read: ['campaigns', 'ad_spend', 'leads', 'sales'], write: [] },
+};
+const TEAM_ROLES = Object.keys(TEAM);
+const AGENCY = [...STAFF, ...TEAM_ROLES]; // everyone who can be given work
+const LEAD_CALLERS = ['Manager', 'Sales', 'Community Manager'];
 
 // 24 × 24 line icons.
 const ICONS = {
@@ -27,31 +38,34 @@ const ICONS = {
   tick: '<path d="M5 12.500l4.500 4.500L19 7.500"/>',
   save: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4 20h16"/>',
   print: '<path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/>',
+  brush: '<path d="M20 4c-5 1.500-9 5-11 9l2 2c4-2 7.500-6 9-11zM8 14c-2.500 0-3 2-3 3.500 0 1-.7 1.800-1.500 2.500 4 .5 6.500-.8 6.500-4z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
 };
 const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
 const NAV = [
-  { section: 'Overview', roles: [...STAFF, 'Developer'] },
+  { section: 'Overview', roles: [...AGENCY, 'Developer'] },
   { key: 'dashboard', label: 'Dashboard', icon: 'grid', roles: STAFF },
+  { key: 'team-dashboard', label: 'My Work', icon: 'grid', roles: TEAM_ROLES },
   { key: 'customer-dashboard', label: 'Overview', icon: 'grid', roles: ['Customer'] },
   { key: 'my-campaigns', label: 'Campaigns', icon: 'megaphone', roles: ['Customer'] },
   { key: 'my-leads', label: 'Leads', icon: 'person', roles: ['Customer'] },
   { key: 'my-billing', label: 'Billing', icon: 'file', roles: ['Customer'] },
   { key: 'my-tasks', label: 'Tasks', icon: 'check', roles: ['Customer'] },
   { key: 'dev-dashboard', label: 'Developer Dashboard', icon: 'terminal', roles: TECHNICAL },
-  { key: 'reports', label: 'Attribution Reports', icon: 'chart', roles: STAFF },
+  { key: 'site-editor', label: 'Website Editor', icon: 'brush', roles: ['Developer'] },
+  { key: 'reports', label: 'Attribution Reports', icon: 'chart', roles: [...STAFF, 'Strategist', 'Ads Specialist', 'Analyst'] },
   { section: 'Database', roles: TECHNICAL },
   { key: 'transactions', label: 'Transaction Monitor', icon: 'swap', roles: TECHNICAL, newTab: true },
   { key: 'diagrams', label: 'ERD & DFD', icon: 'nodes', roles: TECHNICAL },
-  { section: 'Marketing', roles: STAFF },
+  { section: 'Marketing', roles: [...STAFF, 'Strategist', 'Content Creator', 'Ads Specialist'] },
   { key: 'clients', label: 'Clients', icon: 'building', roles: STAFF },
-  { key: 'campaigns', label: 'Campaigns', icon: 'megaphone', roles: STAFF },
-  { key: 'ad-spend', label: 'Ad Spend', icon: 'coins', roles: STAFF },
-  { key: 'deliverables', label: 'Deliverables', icon: 'check', roles: STAFF },
-  { section: 'Sales', roles: STAFF },
-  { key: 'leads', label: 'Leads', icon: 'person', roles: STAFF },
-  { key: 'followups', label: 'Follow-ups', icon: 'phone', roles: STAFF },
+  { key: 'campaigns', label: 'Campaigns', icon: 'megaphone', roles: [...STAFF, 'Strategist'] },
+  { key: 'ad-spend', label: 'Ad Spend', icon: 'coins', roles: [...STAFF, 'Ads Specialist'] },
+  { key: 'deliverables', label: 'Deliverables', icon: 'check', roles: [...STAFF, 'Strategist', 'Content Creator'] },
+  { section: 'Sales', roles: [...STAFF, 'Community Manager'] },
+  { key: 'leads', label: 'Leads', icon: 'person', roles: [...STAFF, 'Community Manager'] },
+  { key: 'followups', label: 'Follow-ups', icon: 'phone', roles: [...STAFF, 'Community Manager'] },
   { key: 'sales', label: 'Sales', icon: 'tag', roles: STAFF },
   { section: 'Billing', roles: STAFF },
   { key: 'invoices', label: 'Invoices', icon: 'file', roles: STAFF },
@@ -59,13 +73,25 @@ const NAV = [
   { section: 'Access', roles: STAFF },
   { key: 'users', label: 'User Accounts', icon: 'people', roles: STAFF },
   // Opened from the user menu or from a list, not from the sidebar.
-  { key: 'account', label: 'My account', roles: [...STAFF, 'Developer', 'Customer'], hidden: true },
+  { key: 'account', label: 'My account', roles: [...AGENCY, 'Developer', 'Customer'], hidden: true },
   { key: 'invoice', label: 'Invoice', roles: [...STAFF, 'Customer'], hidden: true },
 ];
 
 // The first page after signing in.
 function homePage(user) {
+  if (TEAM[user.role]) return 'team-dashboard.html';
   return { Customer: 'customer-dashboard.html', Developer: 'dev-dashboard.html' }[user.role] || 'dashboard.html';
+}
+
+// These stay in the menu, so nobody loses the way back (same list in backend/routes/settings.py).
+const FIXED_PAGES = ['dashboard', 'team-dashboard', 'customer-dashboard', 'dev-dashboard', 'site-editor', 'users'];
+
+// The menu of one role with the names and hidden pages of the Website Editor.
+function menuFor(roles, values = Site.get()) {
+  const items = NAV.filter(n => !n.hidden && n.roles.some(role => roles.includes(role)))
+    .filter(n => n.section || FIXED_PAGES.includes(n.key) || values[`hide:${n.key}`] !== '1')
+    .map(n => (n.section ? n : { ...n, label: values[`label:${n.key}`] || n.label }));
+  return items.filter((n, i) => !n.section || (items[i + 1] && !items[i + 1].section)); // no empty sections
 }
 
 const Session = {
@@ -90,7 +116,7 @@ const Layout = {
     if (fullScreen) {
       document.body.innerHTML = `
         <header class="screen-bar">
-          <div class="brand"><img class="logo" src="../assets/img/logo.svg" alt="">${CONFIG.APP_NAME} <span class="screen-title">${nav.find(n => n.key === activeKey).label}</span></div>
+          <div class="brand"><img class="logo" src="../assets/img/logo.svg" alt=""><span class="app-name"></span> <span class="screen-title">${nav.find(n => n.key === activeKey).label}</span></div>
           <span class="live" id="live"></span>
           <div class="user">
             <span>${UI.esc(user.full_name)} <small>(${UI.esc(user.role)})</small></span>
@@ -99,22 +125,20 @@ const Layout = {
           </div>
         </header>
         <main id="content" class="content screen"></main>`;
+      this.followSite();
       return;
     }
 
     document.body.innerHTML = `
       <div class="app">
         <aside class="sidebar">
-          <a class="brand" href="${homePage(user)}"><img class="logo" src="../assets/img/logo.svg" alt="">${CONFIG.APP_NAME}</a>
-          <nav>${nav.filter(n => !n.hidden).map(n => n.section
-            ? `<div class="nav-section">${n.section}</div>`
-            : `<a href="${n.key}.html" ${n.newTab ? 'target="_blank" title="Opens in its own tab"' : ''} class="nav-link ${n.key === activeKey ? 'active' : ''}">${icon(n.icon)}${n.label}${n.newTab ? `<span class="new-tab">${icon('out')}</span>` : ''}</a>`).join('')}
-          </nav>
+          <a class="brand" href="${homePage(user)}"><img class="logo" src="../assets/img/logo.svg" alt=""><span class="app-name"></span></a>
+          <nav></nav>
         </aside>
         <div class="main">
           <header class="topbar">
             <button class="icon-btn menu-btn" aria-label="Menu">☰</button>
-            <span>${CONFIG.USE_MOCK ? '<span class="badge badge-contacted" title="The database is offline, so data is saved only in this browser">Demo mode: saved in this browser only</span>' : ''}</span>
+            <span>${CONFIG.USE_MOCK ? '<span class="badge badge-contacted" title="The database is offline, so data is saved only in this browser">Demo mode<span class="long-only">: saved in this browser only</span></span>' : ''}</span>
             <div class="top-tools">${themeButton}<div class="user">
               <button class="user-btn" id="userBtn" aria-label="Account menu" aria-expanded="false">
                 <span class="avatar">${UI.esc(user.full_name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span>
@@ -129,6 +153,12 @@ const Layout = {
           <main id="content" class="content"></main>
         </div>
       </div>`;
+    this.followSite(() => {
+      document.querySelector('.sidebar nav').innerHTML = menuFor([user.role]).map(n => (n.section
+        ? `<div class="nav-section">${n.section}</div>`
+        : `<a href="${n.key}.html" ${n.newTab ? 'target="_blank" title="Opens in its own tab"' : ''} class="nav-link ${n.key === activeKey ? 'active' : ''}">${icon(n.icon)}${UI.esc(n.label)}${n.newTab ? `<span class="new-tab">${icon('out')}</span>` : ''}</a>`)).join('');
+      Site.notice(document.querySelector('.topbar'));
+    });
 
     document.querySelector('.menu-btn').addEventListener('click', e => {
       e.stopPropagation();
@@ -155,6 +185,16 @@ const Layout = {
       Session.clear();
       window.location.replace('../signin.html');
     });
+  },
+
+  // Draws the parts a Developer can change, now and after each change.
+  followSite(draw = () => {}) {
+    const all = () => {
+      document.querySelector('.app-name').textContent = Site.name();
+      draw();
+    };
+    all();
+    addEventListener('sitechange', all);
   },
 
   // All tabs share one login. When it changes in another tab, this tab follows, so it

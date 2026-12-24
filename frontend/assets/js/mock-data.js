@@ -10,6 +10,11 @@ const MOCK = {
     { user_id: 5, full_name: 'Sara Khan', email: 'customer@adledger.test', role: 'Customer', client_id: 1, status: 'Active' },
     { user_id: 6, full_name: 'Ali Raza', email: 'gym@adledger.test', role: 'Customer', client_id: 2, status: 'Active' },
     { user_id: 7, full_name: 'Hina Malik', email: 'store@adledger.test', role: 'Customer', client_id: 3, status: 'Active' },
+    { user_id: 8, full_name: 'Ayaan Siddiqui', email: 'strategist@adledger.test', role: 'Strategist', client_id: null, status: 'Active' },
+    { user_id: 9, full_name: 'Mahnoor Ali', email: 'content@adledger.test', role: 'Content Creator', client_id: null, status: 'Active' },
+    { user_id: 10, full_name: 'Hamza Sheikh', email: 'ads@adledger.test', role: 'Ads Specialist', client_id: null, status: 'Active' },
+    { user_id: 11, full_name: 'Zoya Ahmed', email: 'community@adledger.test', role: 'Community Manager', client_id: null, status: 'Active' },
+    { user_id: 12, full_name: 'Daniyal Khan', email: 'analyst@adledger.test', role: 'Analyst', client_id: null, status: 'Active' },
   ],
   clients: [
     { client_id: 1, company_name: 'Bloom Cosmetics', contact_person: 'Sara Khan', email: 'sara@bloom.test', phone: '0300-1111111', industry: 'Beauty', status: 'Active' },
@@ -47,9 +52,9 @@ const MOCK = {
     { lead_id: 11, campaign_id: 5, lead_name: 'Rabia Saleem', email: 'rabia@mail.test', phone: '0311-0000011', source: 'Instagram', lead_date: '2026-10-06', status: 'New' },
   ],
   followups: [
-    { followup_id: 1, lead_id: 2, user_id: 3, followup_date: '2026-06-10', method: 'Call', notes: 'Interested, wants discount', outcome: 'Pending' },
+    { followup_id: 1, lead_id: 2, user_id: 11, followup_date: '2026-06-10', method: 'Call', notes: 'Interested, wants discount', outcome: 'Pending' },
     { followup_id: 2, lead_id: 5, user_id: 3, followup_date: '2026-07-16', method: 'WhatsApp', notes: 'Chose another gym', outcome: 'Negative' },
-    { followup_id: 3, lead_id: 6, user_id: 2, followup_date: '2026-08-04', method: 'Email', notes: 'Sent pricing PDF', outcome: 'Pending' },
+    { followup_id: 3, lead_id: 6, user_id: 11, followup_date: '2026-08-04', method: 'Email', notes: 'Sent pricing PDF', outcome: 'Pending' },
     { followup_id: 4, lead_id: 9, user_id: 3, followup_date: '2026-08-10', method: 'Call', notes: 'Will buy next month', outcome: 'Positive' },
   ],
   sales: [
@@ -70,12 +75,13 @@ const MOCK = {
     { payment_id: 2, invoice_id: 2, payment_date: '2026-08-12', amount: 30000, payment_method: 'Cheque' },
   ],
   deliverables: [
-    { deliverable_id: 1, campaign_id: 1, user_id: 2, title: 'Ad creatives (5 posts)', due_date: '2026-05-28', status: 'Done' },
-    { deliverable_id: 2, campaign_id: 2, user_id: 2, title: 'Landing page copy', due_date: '2026-06-28', status: 'Done' },
-    { deliverable_id: 3, campaign_id: 4, user_id: 1, title: 'Retargeting audience setup', due_date: '2026-08-30', status: 'In Progress' },
-    { deliverable_id: 4, campaign_id: 5, user_id: 2, title: 'Reel video (30s)', due_date: '2026-10-25', status: 'Pending' },
+    { deliverable_id: 1, campaign_id: 1, user_id: 9, title: 'Ad creatives (5 posts)', due_date: '2026-05-28', status: 'Done' },
+    { deliverable_id: 2, campaign_id: 2, user_id: 9, title: 'Landing page copy', due_date: '2026-06-28', status: 'Done' },
+    { deliverable_id: 3, campaign_id: 4, user_id: 10, title: 'Retargeting audience setup', due_date: '2026-08-30', status: 'In Progress' },
+    { deliverable_id: 4, campaign_id: 5, user_id: 9, title: 'Reel video (30s)', due_date: '2026-10-25', status: 'Pending' },
   ],
   lead_status_log: [1, 3, 4, 7, 8].map(lead_id => ({ lead_id, old_status: 'Contacted', new_status: 'Converted' })),
+  settings: {}, // changes made in the Website Editor
   transactions: [], // filled while the demo is used, see Mock.transaction()
 };
 
@@ -129,6 +135,8 @@ const MOCK_ROUTES = [
   { method: 'GET', path: '/api/reports/client-summary' },
   { method: 'GET', path: '/api/reports/dashboard' },
   { method: 'GET', path: '/api/reports/outstanding-invoices' },
+  { method: 'GET', path: '/api/settings' },
+  { method: 'PUT', path: '/api/settings/<area>' },
   { method: 'GET', path: '/api/transactions' },
   { method: 'POST', path: '/api/transactions/demo/<kind>' },
 ];
@@ -140,7 +148,7 @@ try {
   if (saved) {
     const samples = MOCK.users;
     Object.assign(MOCK, saved);
-    // Data saved before the gym and store accounts existed: add them with the next free number.
+    // Data saved before some of the sample accounts existed: add them with the next free number.
     samples.filter(u => u.user_id > 5 && !MOCK.users.some(x => x.email === u.email))
       .forEach(u => MOCK.users.push({ ...u, user_id: Math.max(...MOCK.users.map(x => x.user_id)) + 1 }));
   }

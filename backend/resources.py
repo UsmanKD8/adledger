@@ -11,12 +11,14 @@ RESOURCES = {
         "columns": ["full_name", "email", "role", "client_id", "status"],
         "select": "user_id, full_name, email, role, client_id, status, created_at",  # never expose password_hash
         "write_roles": ["Admin"],
+        "staff_only": ["email", "client_id", "status", "created_at"],
     },
     "clients": {
         "label": "client",
         "table": "client",
         "pk": "client_id",
         "columns": ["company_name", "contact_person", "email", "phone", "industry", "status"],
+        "staff_only": ["contact_person", "email", "phone"],
     },
     "campaigns": {
         "label": "campaign",

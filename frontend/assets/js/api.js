@@ -120,6 +120,12 @@ const API = {
     return this.request('/transactions');
   },
 
+  // Colours, texts and menus of the website, see theme.js and the Website Editor.
+  saveSettings(area, values) {
+    if (CONFIG.USE_MOCK) return this.mock(() => Mock.saveSettings(area, values));
+    return this.request(`/settings/${area}`, 'PUT', values);
+  },
+
   // kind: 'commit' | 'rollback' | 'savepoint' | 'error'
   runDemo(kind) {
     if (CONFIG.USE_MOCK) return this.mock(() => Mock.runDemo(kind));

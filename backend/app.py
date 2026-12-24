@@ -18,7 +18,7 @@ from werkzeug.exceptions import HTTPException
 
 from config import Config
 from db import close_db
-from routes import auth, crud, customer, reports, transactions
+from routes import auth, crud, customer, reports, settings, transactions
 from utils.errors import friendly_message, is_user_error
 from utils.rate_limit import too_many
 
@@ -55,6 +55,7 @@ def create_app():
     app.register_blueprint(reports.bp)
     app.register_blueprint(customer.bp)
     app.register_blueprint(transactions.bp)
+    app.register_blueprint(settings.bp)
     app.register_blueprint(crud.bp)
     app.teardown_appcontext(close_db)
 

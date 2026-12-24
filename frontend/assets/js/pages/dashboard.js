@@ -1,8 +1,11 @@
 Layout.init('dashboard');
 
 UI.loadPage(async () => {
-  const d = await API.report('dashboard');
-  if (!UI.changed(d)) return;
+  const [d, users, tasks, calls] = await Promise.all([API.report('dashboard'), ...['users', 'deliverables', 'followups'].map(r => API.list(r))]);
+  if (!UI.changed([d, users, tasks, calls])) return;
+  const team = users.filter(u => TEAM[u.role]);
+  const openWork = u => tasks.filter(t => t.user_id === u.user_id && t.status !== 'Done').length
+    + calls.filter(c => c.user_id === u.user_id && c.outcome === 'Pending').length;
   const isAdmin = Session.get().role === 'Admin';
 
   document.getElementById('content').innerHTML = `
@@ -37,6 +40,12 @@ UI.loadPage(async () => {
           ${isAdmin ? UI.bars('Accounts by Role', d.accounts_by_role.map(a => [a.role, a.count])) : ''}
         </div>
       </div>
+      ${UI.table('Agency Team', [
+        ['Name', u => UI.esc(u.full_name)],
+        ['Role', u => UI.esc(u.role)],
+        ['Main task', u => UI.esc(TEAM[u.role].task)],
+        ['Open work', u => UI.num(openWork(u)), true],
+      ], team, 'No team accounts yet', '<a class="btn btn-sm" href="users.html">User accounts</a>')}
       ${isAdmin ? UI.table('Latest Database Transactions', [
         ['Transaction', r => `<a href="transactions.html#${Number(r.txn_id)}">${UI.esc(r.txn_name)}</a>`],
         ['By', r => UI.esc(r.user_name)],

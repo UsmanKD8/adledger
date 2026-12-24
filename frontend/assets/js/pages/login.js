@@ -5,7 +5,9 @@ if (Session.get()) window.location.replace(`pages/${homePage(Session.get())}`);
 const CHOICES = {
   Customer: { label: 'Customer', roles: ['Customer'], samples: [
     ['Bloom Cosmetics', 'customer@adledger.test'], ['UrbanFit Gym', 'gym@adledger.test'], ['TechNest Store', 'store@adledger.test']] },
-  Admin: { label: 'Admin', roles: ['Admin', 'Manager', 'Sales'], samples: [['Sample Admin', 'admin@adledger.test']] },
+  Admin: { label: 'Admin', roles: AGENCY, samples: [
+    ['Admin', 'admin@adledger.test'], ['Strategist', 'strategist@adledger.test'], ['Content Creator', 'content@adledger.test'],
+    ['Ads Specialist', 'ads@adledger.test'], ['Community Manager', 'community@adledger.test'], ['Analyst', 'analyst@adledger.test']] },
   Developer: { label: 'Dev', roles: ['Developer'], samples: [['Sample Dev', 'dev@adledger.test']] },
 };
 const SAMPLE_PASSWORD = 'password123';
@@ -14,8 +16,10 @@ let chosen = 'Customer';
 
 function choose(role) {
   chosen = role;
-  document.getElementById('sampleText').textContent = role === 'Customer'
-    ? 'Only looking around? Open a sample company. Each sees only its own records.' : 'Only looking around? Use the sample account.';
+  document.getElementById('sampleText').textContent = {
+    Customer: 'Only looking around? Open a sample company. Each sees only its own records.',
+    Admin: 'Only looking around? Open the Admin, or one of the five team accounts.',
+  }[role] || 'Only looking around? Use the sample account.';
   document.getElementById('sampleBtns').innerHTML = CHOICES[role].samples.map(([name, email]) => `
     <button type="button" class="account" data-sample="${email}"><span class="round">${name[0]}</span>
       <span class="who"><b>${name}</b><small>${email}</small></span></button>`).join('');

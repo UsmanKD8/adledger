@@ -5,7 +5,7 @@ const TABLE_MAP = [
   ['Marketing', ['client', 'campaign', 'ad_spend', 'deliverable']],
   ['Sales', ['lead', 'lead_followup', 'sale', 'lead_status_log']],
   ['Billing', ['invoice', 'payment']],
-  ['Access', ['agency_user']],
+  ['Access and design', ['agency_user', 'site_setting']],
 ];
 const DEMOS = [
   ['commit', 'COMMIT', 'Invoice and payment are both saved'],

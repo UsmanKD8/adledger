@@ -28,6 +28,11 @@ These sample accounts all use the password `password123` (from `database/04_seed
 | `admin@adledger.test` | Admin | everything, including managing users; lead contacts are hidden |
 | `manager@adledger.test` | Manager | add, edit and delete everything except users |
 | `sales@adledger.test` | Sales | add and edit, but cannot delete |
+| `strategist@adledger.test` | Strategist | plan campaigns and give tasks |
+| `content@adledger.test` | Content Creator | posts, copy and videos (deliverables) |
+| `ads@adledger.test` | Ads Specialist | ad spend, impressions and clicks |
+| `community@adledger.test` | Community Manager | reply to leads, record follow-ups |
+| `analyst@adledger.test` | Analyst | read figures and reports, change nothing |
 | `dev@adledger.test` | Developer | Developer Dashboard, Transaction Monitor, ERD & DFD |
 | `customer@adledger.test` | Customer | only Bloom Cosmetics: campaigns, ad spend, leads, sales, tasks and invoices |
 | `gym@adledger.test` | Customer | only UrbanFit Gym |
@@ -135,13 +140,14 @@ Run in this order: `01_schema.sql`, `02_triggers.sql`, `03_views.sql`, `04_seed.
 
 | File | Contents |
 |---|---|
-| `01_schema.sql` | 13 tables with PK, FK, NOT NULL, UNIQUE, CHECK and DEFAULT constraints |
+| `01_schema.sql` | 14 tables with PK, FK, NOT NULL, UNIQUE, CHECK and DEFAULT constraints |
 | `02_triggers.sql` | 1 stored procedure and 15 triggers: invoice status (Unpaid / Partial / Paid / Overdue), overpayment block, invoice total check, lead status history, a lead is Converted only while it has a sale, no sale for a Lost lead |
 | `03_views.sql` | 7 views and 1 procedure: campaign performance (cost per lead, cost per customer, conversion rate, ROAS), invoice balance, outstanding invoices, client summary, leads by status, dashboard summary, transaction monitor |
 | `04_seed.sql` | sample data: 7 users, 4 clients, 5 campaigns, 11 leads, 5 sales, 4 invoices and more |
 | `05_queries.sql` | 10 report queries: multi-table JOINs, LEFT JOIN, GROUP BY / HAVING, subqueries, correlated subquery, NOT EXISTS, CTE, window functions |
 | `06_transactions.sql` | COMMIT, ROLLBACK, SAVEPOINT, and a procedure that rolls back by itself on an error |
 | `07_indexes.sql` | 9 indexes on date and status columns |
+| `08_update_existing.sql` | Adds the settings table and team roles to a database made earlier, keeps all records |
 | `explain_results.md` | EXPLAIN before and after the indexes, on 20,000-row test tables |
 | `erd.png` / `erd.svg` | ER diagram, Crow's Foot notation |
 | `erd-chen.png` / `erd-chen.svg` | ER diagram, Chen notation |
@@ -185,7 +191,8 @@ Rules the frontend expects:
 - JSON keys are exactly the database column names (for example `campaign_name`, `total_amount`).
 - Dates are sent as `YYYY-MM-DD`, money as numbers.
 - Errors are `{"error": "message"}` with status 400 (bad data), 401 (not logged in), 403 (not allowed), 404 (not found) or 409 (changed by someone else).
-- `<resource>` and `reports` routes are for staff only (Admin, Manager, Sales).
+- `<resource>` and `reports` routes are for staff (Admin, Manager, Sales). The five team roles use only the tables of their task.
+- `GET /api/settings` is public; `PUT /api/settings/<area>` is for the Developer (Website Editor).
 - Only Admin may change users; only Admin and Manager may delete. A user's password is stored only as a hash.
 - `invoice.status` is never written by the API; the triggers set it, and an unpaid invoice is read as `Overdue` once its due date passes.
 - Every change runs inside one transaction and is logged. A payment is saved inside one transaction (`START TRANSACTION`, lock the invoice with `FOR UPDATE`, insert, `COMMIT`, or `ROLLBACK` on error).

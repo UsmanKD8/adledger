@@ -31,13 +31,14 @@ file lists the seed as 02 and the triggers as 04).
 
 | File | What it does |
 |---|---|
-| `01_schema.sql` | Creates `adledger_db`, 13 tables, PK/FK, NOT NULL, UNIQUE, CHECK, DEFAULT |
+| `01_schema.sql` | Creates `adledger_db`, 14 tables, PK/FK, NOT NULL, UNIQUE, CHECK, DEFAULT |
 | `02_triggers.sql` | Invoice auto-status (Paid / Partial / Overdue), overpayment block, lead status log, sale → lead Converted |
 | `03_views.sql` | `vw_campaign_performance`, `vw_dashboard_summary`, `vw_invoice_balance`, `vw_outstanding_invoices`, `vw_client_summary`, `vw_leads_by_status`, `vw_transaction_monitor` |
 | `04_seed.sql` | Sample data (same as the frontend demo data) |
 | `05_queries.sql` | 10 report queries: JOINs, subqueries, GROUP BY / HAVING, CTE, window functions |
 | `06_transactions.sql` | COMMIT, ROLLBACK, SAVEPOINT and automatic rollback on error |
 | `07_indexes.sql` | Indexes on date and status columns; EXPLAIN results in `explain_results.md` |
+| `08_update_existing.sql` | Only for a database made earlier: adds the settings table and team roles, keeps all records |
 | `erd.png` / `erd.svg` | ER diagram, Crow's Foot notation |
 | `erd-chen.png` / `erd-chen.svg` | ER diagram, Chen notation |
 | `diagrams/` | Data flow diagrams, levels 0, 1 and 2 (`make_dfd.py` draws them) |
@@ -56,6 +57,7 @@ mysql -u root -p < 07_indexes.sql
 
 Seeded test logins (all use password `password123`):
 `admin@adledger.test` (Admin), `manager@adledger.test` (Manager), `sales@adledger.test` (Sales),
+`strategist@`, `content@`, `ads@`, `community@`, `analyst@` (all `adledger.test`: the five team roles),
 `dev@adledger.test` (Developer), and one customer per company: `customer@adledger.test` (Bloom Cosmetics),
 `gym@adledger.test` (UrbanFit Gym), `store@adledger.test` (TechNest Store).
 

@@ -12,6 +12,7 @@ UI.loadPage(async () => {
       <div class="page-actions">
         <button type="button" class="btn" data-code="backend/app.py">Source code</button>
         <a class="btn" href="diagrams.html">ERD & DFD</a>
+        <a class="btn" href="site-editor.html">Website Editor</a>
         <a class="btn btn-primary" href="transactions.html">Open Transaction Monitor</a>
       </div>
     </div>

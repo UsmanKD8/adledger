@@ -2,7 +2,7 @@
 from flask import Blueprint, jsonify
 
 from db import query
-from utils.auth import STAFF, has_role, roles_required
+from utils.auth import CLIENT_REPORT_READERS, REPORT_READERS, STAFF, has_role, roles_required
 
 bp = Blueprint("reports", __name__, url_prefix="/api/reports")
 
@@ -10,7 +10,7 @@ LEAD_STATUSES = ["New", "Contacted", "Converted", "Lost"]
 
 
 @bp.get("/campaign-performance")
-@roles_required(*STAFF)
+@roles_required(*REPORT_READERS)
 def campaign_performance():
     return jsonify(query("SELECT * FROM vw_campaign_performance ORDER BY campaign_id"))
 
@@ -46,6 +46,6 @@ def outstanding_invoices():
 
 
 @bp.get("/client-summary")
-@roles_required(*STAFF)
+@roles_required(*CLIENT_REPORT_READERS)
 def client_summary():
     return jsonify(query("SELECT * FROM vw_client_summary ORDER BY total_revenue DESC"))

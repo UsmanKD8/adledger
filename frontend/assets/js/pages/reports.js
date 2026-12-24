@@ -24,6 +24,7 @@ const REPORT_TABLES = [
   {
     title: 'Client Summary',
     report: 'client-summary',
+    roles: [...STAFF, 'Strategist', 'Analyst'],
     cols: [
       ['Client', r => UI.esc(r.company_name)],
       ['Status', r => UI.badge(r.status)],
@@ -37,6 +38,7 @@ const REPORT_TABLES = [
   {
     title: 'Outstanding Invoices',
     report: 'outstanding-invoices',
+    roles: STAFF,
     cols: [
       ['Invoice', r => `INV-${String(r.invoice_id).padStart(4, '0')}`],
       ['Client', r => UI.esc(r.company_name)],
@@ -61,7 +63,9 @@ function downloadCsv(name, rows) {
 }
 
 UI.loadPage(async () => {
-  const data = await Promise.all(REPORT_TABLES.map(t => API.report(t.report)));
+  const role = Session.get().role;
+  const tables = REPORT_TABLES.filter(t => !t.roles || t.roles.includes(role));
+  const data = await Promise.all(tables.map(t => API.report(t.report)));
   const content = document.getElementById('content');
   content.innerHTML = `
     <div class="page-head">
@@ -69,7 +73,7 @@ UI.loadPage(async () => {
       <p class="muted">Spend → Leads → Customers → Revenue for every campaign</p></div>
     </div>
     <div class="stack">
-      ${REPORT_TABLES.map((t, i) => `
+      ${tables.map((t, i) => `
         <section class="card table-wrap">
           <div class="page-head card-title"><h2>${t.title}</h2><button class="btn btn-sm" data-export="${i}">Export CSV</button></div>
           <table class="table">
@@ -82,5 +86,5 @@ UI.loadPage(async () => {
     </div>`;
 
   content.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () =>
-    downloadCsv(REPORT_TABLES[b.dataset.export].report, data[b.dataset.export])));
+    downloadCsv(tables[b.dataset.export].report, data[b.dataset.export])));
 });

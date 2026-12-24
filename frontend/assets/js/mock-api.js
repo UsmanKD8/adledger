@@ -229,10 +229,23 @@ const Mock = {
     return row;
   },
 
-  // The contacts of a lead are private to the client company, so the Admin gets the rows without them (as in crud.py).
+  // The contacts of a lead are private: only the roles that contact leads get them (as in crud.py).
   list(resource) {
-    if (resource !== 'leads' || Session.get()?.role !== 'Admin') return [...MOCK[resource]];
+    const role = Session.get()?.role;
+    if (TEAM[role] && !TEAM[role].read.includes(resource)) throw new Error('Your account cannot open this');
+    if (resource !== 'leads' || LEAD_CALLERS.includes(role)) return [...MOCK[resource]];
     return MOCK.leads.map(({ email, phone, ...lead }) => lead);
+  },
+
+  // Same as backend/routes/settings.py: replaces all settings of one area.
+  saveSettings(area, values) {
+    if (Session.get()?.role !== 'Developer') throw new Error('Your account cannot open this');
+    return this.transaction(`Edit website settings: ${area}`, t => {
+      const next = Object.fromEntries(Object.entries(values).filter(([, v]) => v));
+      t.run('UPDATE', 'site_setting', 'INSERT INTO site_setting (area, name, value, updated_by) VALUES (%s, %s, %s, %s) ...',
+        `Save ${Object.keys(next).length} settings of ${area}`, () => { MOCK.settings = { ...MOCK.settings, [area]: next }; });
+      return { settings: MOCK.settings };
+    }).value;
   },
 
   create(resource, record) {
@@ -614,6 +627,7 @@ const Mock = {
     const tables = Object.entries(MOCK_TABLES).map(([resource, [table_name]]) => ({ table_name, row_count: MOCK[resource].length }));
     tables.push(
       { table_name: 'lead_status_log', row_count: MOCK.lead_status_log.length },
+      { table_name: 'site_setting', row_count: Object.values(MOCK.settings ?? {}).reduce((n, area) => n + Object.keys(area).length, 0) },
       { table_name: 'transaction_log', row_count: MOCK.transactions.length },
       { table_name: 'transaction_step', row_count: MOCK.transactions.reduce((s, t) => s + t.steps.length, 0) });
     return {

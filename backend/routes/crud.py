@@ -7,7 +7,8 @@ Generic REST endpoints for every table in resources.py:
     PUT    /api/<resource>/<id>    update
     DELETE /api/<resource>/<id>    delete (Admin / Manager only)
 
-Only staff (Admin, Manager, Sales) may use them. Every change runs inside a
+Only staff (Admin, Manager, Sales) and the five team roles may use them; a team
+role gets only the tables of its task (utils/auth.py). Every change runs inside a
 logged Transaction, see utils/transaction.py.
 """
 from flask import Blueprint, abort, jsonify, request
@@ -15,17 +16,21 @@ from werkzeug.security import generate_password_hash
 
 from db import query
 from resources import RESOURCES
-from utils.auth import STAFF, current_user, has_role, roles_required
+from utils.auth import LEAD_CALLERS, STAFF, TEAM, current_user, has_role, roles_required
 from utils.billing import lock_invoice, note_status, record_payment
 from utils.transaction import Transaction, check_unchanged
 
 bp = Blueprint("crud", __name__, url_prefix="/api")
 
 
-def get_resource(name):
+def get_resource(name, action="read"):
     res = RESOURCES.get(name)
     if res is None:
         abort(404, description=f"Unknown resource '{name}'")
+    team = TEAM.get(current_user()["role"])
+    if team and name not in team[action]:
+        abort(403, description="Your account cannot open this" if action == "read"
+              else "You do not have permission to change this data")
     return res
 
 
@@ -50,12 +55,16 @@ def check_password(password):
 
 def visible(res, row):
     """
-    A client's private columns (the contacts of its leads) are left out for the
-    Admin. Sales and Manager still get them, because they call the leads.
+    A client's private columns (the contacts of its leads) are shown only to the
+    roles that contact the leads. The team roles see just the name and role of
+    other accounts, and no contact details of clients.
     """
-    if row and has_role("Admin"):
-        return {k: v for k, v in row.items() if k not in res.get("private", ())}
-    return row
+    if not row:
+        return row
+    hidden = set() if has_role(*LEAD_CALLERS) else set(res.get("private", ()))
+    if has_role(*TEAM):
+        hidden |= set(res.get("staff_only", ()))
+    return {k: v for k, v in row.items() if k not in hidden}
 
 
 def lock_row(t, res, row_id):
@@ -73,7 +82,7 @@ def fetch_one(res, row_id):
 
 
 @bp.get("/<resource>")
-@roles_required(*STAFF)
+@roles_required(*STAFF, *TEAM)
 def list_rows(resource):
     res = get_resource(resource)
     select = res.get("select", "*")
@@ -81,7 +90,7 @@ def list_rows(resource):
 
 
 @bp.get("/<resource>/<int:row_id>")
-@roles_required(*STAFF)
+@roles_required(*STAFF, *TEAM)
 def get_row(resource, row_id):
     res = get_resource(resource)
     row = fetch_one(res, row_id)
@@ -91,9 +100,9 @@ def get_row(resource, row_id):
 
 
 @bp.post("/<resource>")
-@roles_required(*STAFF)
+@roles_required(*STAFF, *TEAM)
 def create_row(resource):
-    res = get_resource(resource)
+    res = get_resource(resource, "write")
     check_write_access(res)
     raw = request.get_json(silent=True) or {}
     data = clean_payload(res, raw)
@@ -125,12 +134,12 @@ def create_row(resource):
 
 
 @bp.put("/<resource>/<int:row_id>")
-@roles_required(*STAFF)
+@roles_required(*STAFF, *TEAM)
 def update_row(resource, row_id):
-    res = get_resource(resource)
+    res = get_resource(resource, "write")
     check_write_access(res)
     raw = request.get_json(silent=True) or {}
-    data = visible(res, clean_payload(res, raw))  # what the Admin cannot see, the Admin cannot overwrite
+    data = visible(res, clean_payload(res, raw))  # a hidden column cannot be overwritten
     if resource == "users" and raw.get("password"):
         check_password(raw["password"])
         data["password_hash"] = generate_password_hash(raw["password"])
@@ -166,9 +175,9 @@ def update_row(resource, row_id):
 
 
 @bp.delete("/<resource>/<int:row_id>")
-@roles_required(*STAFF)
+@roles_required(*STAFF, *TEAM)
 def delete_row(resource, row_id):
-    res = get_resource(resource)
+    res = get_resource(resource, "write")
     check_write_access(res)
     if not has_role("Admin", "Manager"):
         abort(403, description="Only Admin or Manager can delete records")

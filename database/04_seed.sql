@@ -21,7 +21,13 @@ INSERT INTO agency_user (user_id, full_name, email, password_hash, role, client_
 (4, 'Dev User',        'dev@adledger.test',     'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Developer', NULL),
 (5, 'Sara Khan',       'customer@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Customer', 1),
 (6, 'Ali Raza',        'gym@adledger.test',      'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Customer', 2),
-(7, 'Hina Malik',      'store@adledger.test',    'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Customer', 3);
+(7, 'Hina Malik',      'store@adledger.test',    'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Customer', 3),
+-- The five main tasks of a social media marketing agency
+(8, 'Ayaan Siddiqui', 'strategist@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Strategist', NULL),
+(9, 'Mahnoor Ali', 'content@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Content Creator', NULL),
+(10, 'Hamza Sheikh', 'ads@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Ads Specialist', NULL),
+(11, 'Zoya Ahmed', 'community@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Community Manager', NULL),
+(12, 'Daniyal Khan', 'analyst@adledger.test', 'pbkdf2:sha256:600000$34ea3908a976716b$879d92f6aa985afb5631d0044defb2bb49b17653155987b2c4ce727b7a5deb36', 'Analyst', NULL);
 
 INSERT INTO campaign (campaign_id, client_id, campaign_name, platform, objective, start_date, end_date, budget, status) VALUES
 (1, 1, 'Summer Glow Launch',  'Meta',      'Leads',       '2026-06-01', '2026-06-30', 150000, 'Completed'),
@@ -55,9 +61,9 @@ INSERT INTO `lead` (lead_id, campaign_id, lead_name, email, phone, source, lead_
 (11, 5, 'Rabia Saleem',  'rabia@mail.test',  '0311-0000011', 'Instagram',     '2026-10-06', 'New');
 
 INSERT INTO lead_followup (lead_id, user_id, followup_date, method, notes, outcome) VALUES
-(2, 3, '2026-06-10', 'Call',     'Interested, wants discount', 'Pending'),
+(2, 11, '2026-06-10', 'Call',     'Interested, wants discount', 'Pending'),
 (5, 3, '2026-07-16', 'WhatsApp', 'Chose another gym',          'Negative'),
-(6, 2, '2026-08-04', 'Email',    'Sent pricing PDF',           'Pending'),
+(6, 11, '2026-08-04', 'Email',    'Sent pricing PDF',           'Pending'),
 (9, 3, '2026-08-10', 'Call',     'Will buy next month',        'Positive');
 
 INSERT INTO sale (lead_id, sale_date, sale_amount, product_service) VALUES
@@ -79,7 +85,7 @@ INSERT INTO payment (invoice_id, payment_date, amount, payment_method) VALUES
 (2, '2026-08-12', 30000, 'Cheque');
 
 INSERT INTO deliverable (campaign_id, user_id, title, due_date, status) VALUES
-(1, 2, 'Ad creatives (5 posts)',     '2026-05-28', 'Done'),
-(2, 2, 'Landing page copy',          '2026-06-28', 'Done'),
-(4, 1, 'Retargeting audience setup', '2026-08-30', 'In Progress'),
-(5, 2, 'Reel video (30s)',           '2026-10-25', 'Pending');
+(1, 9, 'Ad creatives (5 posts)',     '2026-05-28', 'Done'),
+(2, 9, 'Landing page copy',          '2026-06-28', 'Done'),
+(4, 10, 'Retargeting audience setup', '2026-08-30', 'In Progress'),
+(5, 9, 'Reel video (30s)',           '2026-10-25', 'Pending');

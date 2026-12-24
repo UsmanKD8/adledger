@@ -2,7 +2,15 @@
 // flashes in the wrong colours. The first visit follows the device; after that the buttons decide.
 const THEME_KEY = 'adledger_theme';
 const setTheme = theme => { document.documentElement.dataset.theme = theme; };
-setTheme(localStorage.getItem(THEME_KEY) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+// The theme set in the Website Editor counts until the visitor presses the button.
+const chosenTheme = () => {
+  const site = Site.get().theme;
+  const own = localStorage.getItem(THEME_KEY);
+  if (site && (!own || localStorage.getItem(`${THEME_KEY}_site`) !== site)) return site;
+  return own || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+};
+setTheme(chosenTheme());
+addEventListener('sitechange', () => setTheme(chosenTheme()));
 
 const MOTION_KEY = 'adledger_motion';
 const setMotion = motion => { document.documentElement.dataset.motion = motion; };
@@ -29,6 +37,7 @@ document.addEventListener('click', e => {
   }
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   setTheme(next);
+  localStorage.setItem(`${THEME_KEY}_site`, Site.get().theme || '');
   localStorage.setItem(THEME_KEY, next);
 });
 // Other open tabs follow.

@@ -8,7 +8,7 @@ UI.crudPage({
   fields: [
     { key: 'full_name', label: 'Full Name', required: true },
     { key: 'email', label: 'Email', type: 'email', required: true },
-    { key: 'role', label: 'Role', options: ['Sales', 'Manager', 'Admin', 'Developer', 'Customer'] },
+    { key: 'role', label: 'Role', options: ['Sales', 'Manager', 'Admin', ...TEAM_ROLES, 'Developer', 'Customer'] },
     { key: 'client_id', label: 'Client (customers only)', ref: 'clients' },
     { key: 'status', label: 'Status', options: ['Active', 'Pending'], badge: true },
     // Sent to the backend, which stores only password_hash.
